@@ -88,3 +88,23 @@ eintragen oder die Bilder durch eigene ersetzen:
   nur, wenn der Server die Spiele selbst auswertet.
 - Die Seite `src/pages/IQTest.jsx` ist nirgends verlinkt und damit nicht
   erreichbar.
+
+## Stand 27.11.2026 (abends)
+
+Erledigt:
+- Datenbank-Skript ausgeführt, Bucket-Limits gesetzt (2 MB, JPG/PNG/WebP)
+- Mindestlänge Passwort 8, Region angeschaut
+
+Offen:
+- Ergebnis der Export-Abfrage (`schema_sql`) und die Region an Claude geben
+- E-Mail-Versand: Gmail-App-Passwort wurde von Google blockiert. Nochmal
+  vom Handy im Heim-WLAN versuchen, sonst Brevo. Danach den Anbieter in die
+  Datenschutzerklärung eintragen lassen.
+- Google-Anmeldung auf „In production“, Testkonto, Bildrechte
+- Impressum und Livegang: bewusst später
+
+Neuer Name (weg von „IQ“):
+- Gewünscht: kurz und selbstbewusst wie Apple, Nvidia, Microsoft, Chess,
+  keine Fantasiewörter mit „-ia“ oder „-ivo“
+- Vergeben oder heikel: Cognivo, NeuroLab, Focus, Neuron, Neurons
+- Als Nächstes prüfen: „Neuron Arena“, „Neuron Club“
