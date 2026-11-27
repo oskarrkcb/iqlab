@@ -3,7 +3,7 @@
 Stand: 27.11.2026. Der Code ist vorbereitet. Diese Schritte gehen nur im
 Dashboard von Vercel, Supabase und Google.
 
-## 1. Impressum (Vercel)
+## 1. Impressum (Vercel) – bewusst zurückgestellt
 
 Name und Adresse stehen bewusst nicht im öffentlichen GitHub-Repo. Die Seite
 liest sie aus drei Umgebungsvariablen:
@@ -18,7 +18,7 @@ Vercel > Projekt iqlab > Settings > Environment Variables, für Production
 eintragen. Danach neu deployen, sonst greifen sie nicht. Fehlende Werte zeigt
 die Seite rot an.
 
-## 2. Datenbank absichern (Supabase SQL Editor)
+## 2. Datenbank absichern (Supabase SQL Editor) – Skript am 27.11.2026 ausgeführt
 
 1. `docs/supabase-launch-hardening.sql` komplett ausführen.
 2. Die Kontrollabfrage am Ende muss 0 Zeilen liefern.
@@ -71,7 +71,7 @@ eintragen oder die Bilder durch eigene ersetzen:
 | `public/resource-iq.webp` | ? |
 | `public/og-image.png` | ? |
 
-## 7. Freischalten
+## 7. Freischalten – wartet noch
 
 1. `middleware.js` löschen und pushen. Nur die Variable `SITE_PASSWORD` zu
    löschen reicht nicht: Ohne Passwort zeigt die Sperre allen eine
