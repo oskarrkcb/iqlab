@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, GameTimer, Feedback, GameEnd, HighScoreBanner } from './GameShell';
 import { R, spreadChoices } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'est';
 
 // Distance between neighbouring options in % of the result — closer = harder.
@@ -81,7 +82,7 @@ export default function Estimation({ onBack, difficulty = 'medium', timerMode = 
     if (!zen && timeLeft <= 0 && puzzle && !answered) {
       setAnswered(true);
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: `Time's up! ${puzzle.res.toLocaleString()}` });
+      setFb({ type: 'err', msg: `${L("Time's up!", 'Zeit abgelaufen!')} ${puzzle.res.toLocaleString()}` });
       setTimeout(nextRound, 2200);
     }
   }, [timeLeft, puzzle, answered, nextRound]);
@@ -94,7 +95,7 @@ export default function Estimation({ onBack, difficulty = 'medium', timerMode = 
     const ok = i === puzzle.ci;
     if (ok) {
       setState(s => ({ ...s, sc: s.sc + 15, sr: s.sr + 1, ok: s.ok + 1 }));
-      setFb({ type: 'ok', msg: 'Correct! +15' });
+      setFb({ type: 'ok', msg: L('Correct! +15', 'Richtig! +15') });
     } else {
       setState(s => ({ ...s, sr: 0 }));
       setFb({ type: 'err', msg: `${puzzle.res.toLocaleString()}` });
@@ -103,20 +104,20 @@ export default function Estimation({ onBack, difficulty = 'medium', timerMode = 
   };
 
   if (ended) {
-    return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={`${state.sc} points`} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }} onBack={onBack} />;
+    return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={L(`${state.sc} points`, `${state.sc} Punkte`)} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }} onBack={onBack} />;
   }
 
   return (
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Points', value: state.sc, color: 'var(--accent)' },
-        { label: 'Round', value: `${state.rn}/${MX}`, color: 'var(--orange)' },
-        { label: 'Streak', value: state.sr, color: 'var(--green)' },
+        { label: L('Points', 'Punkte'), value: state.sc, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${state.rn}/${MX}`, color: 'var(--orange)' },
+        { label: L('Streak', 'Serie'), value: state.sr, color: 'var(--green)' },
       ]} />
       {!zen && <GameTimer timeLeft={timeLeft} maxTime={10} />}
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
-        Estimate the quantity shown. The closest guess wins the most points.
+        {L('Estimate the quantity shown. The closest guess wins the most points.', 'Schätze das Ergebnis. Wähle den Wert, der am nächsten liegt.')}
       </p>
       {puzzle && (
         <>

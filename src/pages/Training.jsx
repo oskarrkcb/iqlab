@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLang } from '../i18n/LanguageContext';
+import { L } from '../i18n/lang';
 import Footer from '../components/Footer';
 import { SessionContext, GameSettingsContext } from '../games/GameShell';
-import { nextDifficulty, LEVEL_LABELS } from '../games/adaptive';
+import { nextDifficulty } from '../games/adaptive';
 import { setSeed, seedFromString } from '../games/utils';
 import { todayKey, dailyGame, dailyRecordId, dailySeedText, getMyDaily, getDailyLeaderboard, DAILY_DIFFICULTY } from '../daily';
 import NumberSeries from '../games/NumberSeries';
@@ -96,6 +97,15 @@ function fmtTime(s) {
 }
 
 /** Format seconds to short label, e.g. 60 → "1m", 90 → "1m30s", 30 → "30s" */
+const levelLabel = (d) => ({
+  easy: L('Easy', 'Leicht'), medium: L('Medium', 'Mittel'), hard: L('Hard', 'Schwer'),
+  'really-hard': L('Really Hard', 'Sehr schwer'), auto: L('Auto', 'Auto'),
+}[d] || d);
+const catLabel = (c) => ({
+  all: L('All', 'Alle'), math: L('Math', 'Mathe'), logic: L('Logic', 'Logik'), memory: L('Memory', 'Gedächtnis'),
+  speed: L('Speed', 'Tempo'), iq: 'IQ', focus: L('Focus', 'Fokus'),
+}[String(c).toLowerCase()] || c);
+
 function fmtLimit(s) {
   const m = Math.floor(s / 60);
   const sec = s % 60;
@@ -122,7 +132,7 @@ function ScoreChip({ gameId, difficulty }) {
 const DAILY_TEXT = {
   de: {
     title: 'Tages-Challenge',
-    sub: g => `Heute: ${g} · Hard · alle bekommen dieselben Rätsel`,
+    sub: g => `Heute: ${g} · Schwer · alle bekommen dieselben Rätsel`,
     play: 'Jetzt spielen',
     practice: 'Nochmal üben',
     login: 'Anmelden zum Mitspielen',
@@ -181,7 +191,7 @@ function DailyCard({ user, lang, gameName, onPlay, onLogin }) {
             {board.rows.map((r, i) => (
               <li key={r.user_id} className={r.user_id === user.id ? 'me' : ''}>
                 <span className="tr-daily-pos">{i + 1}</span>
-                <span className="tr-daily-name">{r.display_name || 'Anonymous'}</span>
+                <span className="tr-daily-name">{r.display_name || L('Anonymous', 'Anonym')}</span>
                 <span className="tr-daily-score">{r.score}</span>
               </li>
             ))}
@@ -259,10 +269,10 @@ export default function Training() {
     { id: 'fibonacci', label: t.training.fibonacci },
     { id: 'exponential', label: t.training.exponential },
     { id: 'primes', label: t.training.primes },
-    { id: 'alternating', label: 'Alternating Ops' },
-    { id: 'sqrt-exp', label: '√ & Exponents' },
-    { id: 'digits', label: 'Digit Tricks' },
-    { id: 'hidden', label: 'Hidden Sequences' },
+    { id: 'alternating', label: L('Alternating Ops', 'Wechselnde Rechenarten') },
+    { id: 'sqrt-exp', label: L('√ & Exponents', '√ & Potenzen') },
+    { id: 'digits', label: L('Digit Tricks', 'Ziffern-Tricks') },
+    { id: 'hidden', label: L('Hidden Sequences', 'Versteckte Folgen') },
   ];
 
   const filterGames = (games) => {
@@ -440,7 +450,7 @@ export default function Training() {
 
                 {/* Quick Play */}
                 <div className="tr-sidebar-section">
-                  <div className="tr-sidebar-label">Quick Play</div>
+                  <div className="tr-sidebar-label">{L('Quick Play', 'Schnellstart')}</div>
                   <div className="tr-sidebar-modes">
                     <button className={`tr-sidebar-mode-btn${!user ? ' tr-sidebar-mode-btn--locked' : ''}`} onClick={() => user ? startMarathon() : navigate('/login')}>
                       <span className="tr-sidebar-mode-icon"><GameIcon type="marathon" /></span>
@@ -455,8 +465,8 @@ export default function Training() {
                     </button>
                     <button className="tr-sidebar-mode-btn tr-sidebar-mode-btn--soon" disabled>
                       <span className="tr-sidebar-mode-icon"><GameIcon type="swords" /></span>
-                      <span>1v1 Match</span>
-                      <span className="tr-soon-tag">Soon</span>
+                      <span>{L('1v1 Match', '1-gegen-1')}</span>
+                      <span className="tr-soon-tag">{L('Soon', 'Bald')}</span>
                     </button>
                   </div>
                 </div>
@@ -465,10 +475,10 @@ export default function Training() {
 
                 {/* Session Settings */}
                 <div className="tr-sidebar-section">
-                  <div className="tr-sidebar-label">Session</div>
+                  <div className="tr-sidebar-label">{L('Session', 'Session')}</div>
 
                   <div className="tr-sidebar-row">
-                    <span className="tr-sidebar-field-label">Sets</span>
+                    <span className="tr-sidebar-field-label">{L('Sets', 'Sätze')}</span>
                     <select
                       className="tr-sidebar-select"
                       value={reps}
@@ -481,7 +491,7 @@ export default function Training() {
                   </div>
 
                   <div className="tr-sidebar-row">
-                    <span className="tr-sidebar-field-label">Time limit</span>
+                    <span className="tr-sidebar-field-label">{L('Time limit', 'Zeitlimit')}</span>
                     <select
                       className="tr-sidebar-select"
                       value={timeLimit}
@@ -499,7 +509,7 @@ export default function Training() {
                       onClick={() => setTimerMode('timed')}
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                      Timed
+                      {L('Timed', 'Mit Zeit')}
                     </button>
                     <button
                       className={`tr-sidebar-toggle${timerMode === 'zen' ? ' active' : ''}`}
@@ -511,8 +521,8 @@ export default function Training() {
                   </div>
                   {timerMode === 'zen' && (
                     <p className="tr-sidebar-hint">
-                      No countdowns: puzzles wait for you, Speed Math and Stroop become a fixed set at your own pace.
-                      In reaction and memory games (Go/No-Go, Chimp, Dual N-Back, Corsi …) the timing is the task itself, so it stays.
+                      {L('No countdowns: puzzles wait for you, Speed Math and Stroop become a fixed set at your own pace. In reaction and memory games (Go/No-Go, Chimp, Dual N-Back, Corsi …) the timing is the task itself, so it stays.',
+                         'Ohne Countdown: Rätsel warten auf dich, Speed Math und Stroop werden zu einem festen Satz in deinem Tempo. Bei Reaktions- und Gedächtnisspielen (Go/No-Go, Chimp, Dual N-Back, Corsi …) ist das Timing die Aufgabe selbst und bleibt.')}
                     </p>
                   )}
                 </div>
@@ -521,7 +531,7 @@ export default function Training() {
 
                 {/* Difficulty */}
                 <div className="tr-sidebar-section">
-                  <div className="tr-sidebar-label">Difficulty</div>
+                  <div className="tr-sidebar-label">{L('Difficulty', 'Schwierigkeit')}</div>
                   <div className="diff-pills">
                     {['Easy', 'Medium', 'Hard', 'Really Hard', 'Auto'].map(d => {
                       const val = d.toLowerCase().replace(' ', '-');
@@ -531,13 +541,14 @@ export default function Training() {
                           key={d}
                           onClick={() => setDifficulty(val)}
                           className={active ? 'active' : ''}
-                        >{d}</button>
+                        >{levelLabel(val)}</button>
                       );
                     })}
                   </div>
                   {isAuto && (
                     <p className="tr-sidebar-hint">
-                      Each game starts at the level your last result earned: ≥85% correct → one level up, under 50% → one level down.
+                      {L('Each game starts at the level your last result earned: ≥85% correct → one level up, under 50% → one level down.',
+                         'Jedes Spiel startet auf der Stufe, die dein letztes Ergebnis verdient hat: ab 85 % richtig eine Stufe höher, unter 50 % eine tiefer.')}
                     </p>
                   )}
                 </div>
@@ -546,7 +557,7 @@ export default function Training() {
 
                 {/* Series Type */}
                 <div className="tr-sidebar-section">
-                  <div className="tr-sidebar-label">Series Type</div>
+                  <div className="tr-sidebar-label">{L('Series Type', 'Reihentyp')}</div>
                   <select
                     className="tr-sidebar-select tr-sidebar-select--full"
                     value={seriesType}
@@ -562,7 +573,7 @@ export default function Training() {
 
                 {/* Help Level */}
                 <div className="tr-sidebar-section">
-                  <div className="tr-sidebar-label">Help</div>
+                  <div className="tr-sidebar-label">{L('Help', 'Hilfe')}</div>
                   <select
                     className="tr-sidebar-select tr-sidebar-select--full"
                     value={helpLevel}
@@ -596,7 +607,7 @@ export default function Training() {
                       className={`tr-cat-tab${category === cat.toLowerCase() ? ' active' : ''}`}
                       onClick={() => setCategory(cat.toLowerCase())}
                     >
-                      {cat}
+                      {catLabel(cat)}
                     </button>
                   ))}
                 </div>
@@ -614,15 +625,15 @@ export default function Training() {
                             <div className="tr-card-top">
                               <div className="tr-card-icon"><GameIcon type={game.icon} /></div>
                               {!locked && <ScoreChip gameId={game.id} difficulty={isAuto ? undefined : difficulty} />}
-                              {isFree && !user && <span className="tr-free-tag">Free</span>}
+                              {isFree && !user && <span className="tr-free-tag">{L('Free', 'Gratis')}</span>}
                             </div>
-                            <div className="tr-card-cat">{game.category}</div>
+                            <div className="tr-card-cat">{catLabel(game.category)}</div>
                             <div className="tr-card-title">{game.name}</div>
                             <div className="tr-card-desc">{game.desc}</div>
                             {locked && (
                               <div className="tr-lock-overlay">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                <span>Sign up to play</span>
+                                <span>{L('Sign up to play', 'Zum Spielen anmelden')}</span>
                               </div>
                             )}
                           </div>
@@ -645,13 +656,13 @@ export default function Training() {
                               <div className="tr-card-icon"><GameIcon type={game.icon} /></div>
                               {!locked && <ScoreChip gameId={game.id} difficulty={isAuto ? undefined : difficulty} />}
                             </div>
-                            <div className="tr-card-cat">{game.category}</div>
+                            <div className="tr-card-cat">{catLabel(game.category)}</div>
                             <div className="tr-card-title">{game.name}</div>
                             <div className="tr-card-desc">{game.desc}</div>
                             {locked && (
                               <div className="tr-lock-overlay">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                <span>Sign up to play</span>
+                                <span>{L('Sign up to play', 'Zum Spielen anmelden')}</span>
                               </div>
                             )}
                           </div>
@@ -662,7 +673,7 @@ export default function Training() {
                 )}
 
                 {filteredBasicGames.length === 0 && filteredAdvancedGames.length === 0 && (
-                  <div className="tr-empty">No games match this category.</div>
+                  <div className="tr-empty">{L('No games match this category.', 'Keine Spiele in dieser Kategorie.')}</div>
                 )}
 
               </main>
@@ -679,11 +690,11 @@ export default function Training() {
                 </button>
                 <div className="session-bar-info">
                   {daily && (
-                    <div className="session-limit-pill">{(DAILY_TEXT[lang] || DAILY_TEXT.en).title} · Hard</div>
+                    <div className="session-limit-pill">{(DAILY_TEXT[lang] || DAILY_TEXT.en).title} · {levelLabel('hard')}</div>
                   )}
                   {isAuto && !daily && (
-                    <div className="session-limit-pill" title="Auto difficulty">
-                      Auto · {LEVEL_LABELS[playDifficulty]}
+                    <div className="session-limit-pill" title={L('Auto difficulty', 'Automatische Schwierigkeit')}>
+                      Auto · {levelLabel(playDifficulty)}
                     </div>
                   )}
                   {reps > 1 && !daily && (

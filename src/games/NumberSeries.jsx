@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, GameTimer, Feedback, Explanation, GameEnd, HighScoreBanner, NumPad, applyNumKey } from './GameShell';
 import { pick, getSeqGens, getSeqGensByType, R } from './utils';
+import { L } from '../i18n/lang';
 
 const GAME_ID = 'seq';
 
@@ -60,7 +61,7 @@ export default function NumberSeries({ onBack, difficulty = 'medium', seriesType
     if (timeLeft <= 0 && puzzle && !revealed) {
       setRevealed(true);
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: `Time's up! Answer: <b>${puzzle.ans}</b>` });
+      setFb({ type: 'err', msg: L(`Time's up! Answer: <b>${puzzle.ans}</b>`, `Zeit abgelaufen! Antwort: <b>${puzzle.ans}</b>`) });
       const data = puzzle.ex(puzzle.seq);
       setExpl(data);
       setWaiting(true);
@@ -77,11 +78,11 @@ export default function NumberSeries({ onBack, difficulty = 'medium', seriesType
     if (v === puzzle.ans) {
       const pts = 10 + (hinted ? 0 : 10);
       setState(s => ({ ...s, sc: s.sc + pts, sr: s.sr + 1, ok: s.ok + 1 }));
-      setFb({ type: 'ok', msg: `Correct! +${pts} · ${puzzle.rule}` });
+      setFb({ type: 'ok', msg: `${L('Correct!', 'Richtig!')} +${pts} · ${puzzle.rule}` });
       setTimeout(nextRound, 1500);
     } else {
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: `Wrong! Answer: <b>${puzzle.ans}</b>` });
+      setFb({ type: 'err', msg: L(`Wrong! Answer: <b>${puzzle.ans}</b>`, `Falsch! Antwort: <b>${puzzle.ans}</b>`) });
       const data = puzzle.ex(puzzle.seq);
       setExpl(data);
       setWaiting(true);
@@ -96,27 +97,27 @@ export default function NumberSeries({ onBack, difficulty = 'medium', seriesType
     if (revealed) return;
     stopTimer(); setRevealed(true);
     setState(s => ({ ...s, sr: 0 }));
-    setFb({ type: 'err', msg: `Skipped: <b>${puzzle.ans}</b>` });
+    setFb({ type: 'err', msg: L(`Skipped: <b>${puzzle.ans}</b>`, `Übersprungen: <b>${puzzle.ans}</b>`) });
     const data = puzzle.ex(puzzle.seq);
     setExpl(data);
     setWaiting(true);
   };
 
   if (ended) {
-    return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={`${state.sc} points`} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); setTimeout(() => nextRound(), 0); }} onBack={onBack} />;
+    return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={L(`${state.sc} points`, `${state.sc} Punkte`)} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); setTimeout(() => nextRound(), 0); }} onBack={onBack} />;
   }
 
   return (
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Points', value: state.sc, color: 'var(--accent)' },
-        { label: 'Round', value: `${state.rn}/${MX}`, color: 'var(--orange)' },
-        { label: 'Streak', value: state.sr, color: 'var(--green)' },
+        { label: L('Points', 'Punkte'), value: state.sc, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${state.rn}/${MX}`, color: 'var(--orange)' },
+        { label: L('Streak', 'Serie'), value: state.sr, color: 'var(--green)' },
       ]} />
       {timerMode !== 'zen' && <GameTimer timeLeft={timeLeft} maxTime={22} />}
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
-        Find the missing number in the sequence and enter it.
+        {L('Find the missing number in the sequence and enter it.', 'Finde die fehlende Zahl der Reihe und gib sie ein.')}
       </p>
       {puzzle && (
         <>
@@ -147,19 +148,19 @@ export default function NumberSeries({ onBack, difficulty = 'medium', seriesType
               disabled={revealed}
               style={{ flex: 1 }}
             />
-            <button className="btn btn-primary" onClick={submit} disabled={revealed}>Check</button>
+            <button className="btn btn-primary" onClick={submit} disabled={revealed}>{L('Check', 'Prüfen')}</button>
           </div>
           <NumPad onKey={k => setInput(v => applyNumKey(v, k))} disabled={revealed} allowNegative />
           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button className="btn btn-ghost btn-sm" onClick={hint} disabled={revealed} style={{ flex: 1 }}>Hint</button>
-            <button className="btn btn-ghost btn-sm" onClick={skip} disabled={revealed} style={{ flex: 1 }}>Skip</button>
+            <button className="btn btn-ghost btn-sm" onClick={hint} disabled={revealed} style={{ flex: 1 }}>{L('Hint', 'Tipp')}</button>
+            <button className="btn btn-ghost btn-sm" onClick={skip} disabled={revealed} style={{ flex: 1 }}>{L('Skip', 'Überspringen')}</button>
           </div>
         </>
       )}
       {fb && <Feedback type={fb.type} message={fb.msg} />}
       {waiting && puzzle && (
         <div className="g-expl" style={{ marginTop: 14 }}>
-          <h4>Lösung — vollständige Reihe</h4>
+          <h4>{L('Solution: the full sequence', 'Lösung: die vollständige Reihe')}</h4>
           <div className="g-seq" style={{ marginTop: 8, marginBottom: 0 }}>
             {puzzle.seq.map((n, i) => (
               <span key={i}>
@@ -177,7 +178,7 @@ export default function NumberSeries({ onBack, difficulty = 'medium', seriesType
       {expl && <Explanation steps={expl.steps} formula={expl.f} />}
       {waiting && (
         <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>
-          Continue →
+          {L('Continue →', 'Weiter →')}
         </button>
       )}
     </div>

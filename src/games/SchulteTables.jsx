@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, Feedback, GameEnd, HighScoreBanner } from './GameShell';
 import { shuf } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'schulte';
 
 const GRID_SIZE = { easy: 4, medium: 5, hard: 6, 'really-hard': 7 };
@@ -73,10 +74,10 @@ export default function SchulteTables({ onBack, difficulty = 'medium' }) {
       <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
         <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-          <h3 style={{ fontSize: 22, marginBottom: 12 }}>Schulte Tables</h3>
+          <h3 style={{ fontSize: 22, marginBottom: 12 }}>{L('Schulte Tables', 'Schulte-Tafeln')}</h3>
           <p style={{ color: 'var(--gray2)', fontSize: 14, marginBottom: 24, maxWidth: 400, margin: '0 auto 24px' }}>
-            Click the numbers in order from <b>1</b> to <b>{gridSize * gridSize}</b> as fast as possible.
-            Trains peripheral vision and attention speed.
+            {L('Click the numbers in order from ', 'Klick die Zahlen der Reihe nach von ')}<b>1</b>{L(' to ', ' bis ')}<b>{gridSize * gridSize}</b>{L(' as fast as possible. ', ', so schnell du kannst. ')}
+            {L('Trains peripheral vision and attention speed.', 'Trainiert das periphere Sehen und das Aufmerksamkeitstempo.')}
           </p>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 24 }}>
             {[4, 5, 6].map(n => (
@@ -86,22 +87,22 @@ export default function SchulteTables({ onBack, difficulty = 'medium' }) {
               </button>
             ))}
           </div>
-          <button className="btn btn-primary btn-lg" onClick={startGame}>Start</button>
+          <button className="btn btn-primary btn-lg" onClick={startGame}>{L('Start', 'Start')}</button>
         </div>
       </div>
     );
   }
 
   if (ended) {
-    return <GameEnd gameId={GAME_ID} score={totalScore} label={`Best: ${bestTime}s · ${MX} rounds`} onReplay={startGame} onBack={onBack} />;
+    return <GameEnd gameId={GAME_ID} score={totalScore} label={L(`Best: ${bestTime}s · ${MX} rounds`, `Bestzeit: ${bestTime}s · ${MX} Runden`)} onReplay={startGame} onBack={onBack} />;
   }
 
   return (
     <div className="game-frame">
       <GameStats stats={[
-        { label: 'Time', value: `${Math.round(elapsed * 10) / 10}s`, color: 'var(--orange)' },
-        { label: 'Next', value: nextNum, color: 'var(--accent)' },
-        { label: 'Round', value: `${round}/${MX}`, color: 'var(--green)' },
+        { label: L('Time', 'Zeit'), value: `${Math.round(elapsed * 10) / 10}s`, color: 'var(--orange)' },
+        { label: L('Next', 'Nächste'), value: nextNum, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${round}/${MX}`, color: 'var(--green)' },
       ]} />
       <div style={{
         display: 'grid', gridTemplateColumns: `repeat(${gridSize}, 1fr)`, gap: 4,

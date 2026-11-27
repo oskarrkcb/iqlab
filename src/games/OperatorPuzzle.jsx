@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, GameTimer, Feedback, Explanation, GameEnd, HighScoreBanner } from './GameShell';
 import { R, pick } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'op';
 
 // Splits the expression into products/quotients (× and ÷ first), joined by + and −.
@@ -100,7 +101,7 @@ export default function OperatorPuzzle({ onBack, difficulty = 'medium', timerMod
     if (!zen && timeLeft <= 0 && puzzle && !waiting) {
       setWaiting(true);
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: `Time's up! ${fmtSol(puzzle)}` });
+      setFb({ type: 'err', msg: `${L("Time's up!", 'Zeit abgelaufen!')} ${fmtSol(puzzle)}` });
       setExpl({ steps: solutionSteps(puzzle) });
     }
   }, [timeLeft, puzzle, waiting]);
@@ -123,11 +124,11 @@ export default function OperatorPuzzle({ onBack, difficulty = 'medium', timerMod
     const r = evalOps(puzzle.nums, slots);
     if (r === puzzle.target) {
       setState(s => ({ ...s, sc: s.sc + 15, sr: s.sr + 1, ok: s.ok + 1 }));
-      setFb({ type: 'ok', msg: 'Correct! +15' });
+      setFb({ type: 'ok', msg: L('Correct! +15', 'Richtig! +15') });
       setTimeout(nextRound, 1500);
     } else {
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: r === null ? "A division doesn't come out even" : `Result: ${r} — not ${puzzle.target}` });
+      setFb({ type: 'err', msg: r === null ? L("A division doesn't come out even", 'Eine Division geht nicht glatt auf') : L(`Result: ${r} — not ${puzzle.target}`, `Ergebnis: ${r}, nicht ${puzzle.target}`) });
       setExpl({ steps: [fmtSol(puzzle), ...solutionSteps(puzzle)] });
     }
   };
@@ -140,21 +141,21 @@ export default function OperatorPuzzle({ onBack, difficulty = 'medium', timerMod
   };
 
   if (ended) {
-    return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={`${state.sc} points`} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }} onBack={onBack} />;
+    return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={L(`${state.sc} points`, `${state.sc} Punkte`)} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }} onBack={onBack} />;
   }
 
   return (
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Points', value: state.sc, color: 'var(--accent)' },
-        { label: 'Round', value: `${state.rn}/${MX}`, color: 'var(--orange)' },
-        { label: 'Streak', value: state.sr, color: 'var(--green)' },
+        { label: L('Points', 'Punkte'), value: state.sc, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${state.rn}/${MX}`, color: 'var(--orange)' },
+        { label: L('Streak', 'Serie'), value: state.sr, color: 'var(--green)' },
       ]} />
       {!zen && <GameTimer timeLeft={timeLeft} maxTime={25} />}
       {puzzle && (
         <>
-          <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 8 }}>Insert +, −, × or ÷ — × and ÷ are calculated before + and −</p>
+          <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 8 }}>{L('Insert +, −, × or ÷. × and ÷ are calculated before + and −', 'Setz +, −, × oder ÷ ein. Punkt vor Strich: × und ÷ zuerst')}</p>
           <div className="g-opr">
             {puzzle.nums.map((n, i) => (
               <span key={i} className="g-opp">
@@ -178,16 +179,16 @@ export default function OperatorPuzzle({ onBack, difficulty = 'medium', timerMod
             ))}
           </div>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-            <button className="btn btn-primary" onClick={submit} disabled={waiting}>Check</button>
-            <button className="btn btn-ghost" onClick={reset} disabled={waiting}>Reset</button>
-            <button className="btn btn-ghost" onClick={skip} disabled={waiting}>Skip</button>
+            <button className="btn btn-primary" onClick={submit} disabled={waiting}>{L('Check', 'Prüfen')}</button>
+            <button className="btn btn-ghost" onClick={reset} disabled={waiting}>{L('Reset', 'Zurücksetzen')}</button>
+            <button className="btn btn-ghost" onClick={skip} disabled={waiting}>{L('Skip', 'Überspringen')}</button>
           </div>
         </>
       )}
       {fb && <Feedback type={fb.type} message={fb.msg} />}
       {expl && <Explanation steps={expl.steps} />}
       {waiting && !fb?.type?.includes('ok') && (
-        <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>Continue →</button>
+        <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>{L('Continue →', 'Weiter →')}</button>
       )}
     </div>
   );

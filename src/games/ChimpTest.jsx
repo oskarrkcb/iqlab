@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, GameTimer, Feedback, GameEnd, HighScoreBanner } from './GameShell';
 import { shuf } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'chimp';
 
 const START_LV = { easy: 3, medium: 4, hard: 6, 'really-hard': 8 };
@@ -81,7 +82,7 @@ export default function ChimpTest({ onBack, difficulty = 'medium' }) {
       if (num === level) {
         const newLvl = level + 1;
         if (newLvl > best) setBest(newLvl);
-        setFb({ type: 'ok', msg: `Level ${level} cleared!` });
+        setFb({ type: 'ok', msg: L(`Level ${level} cleared!`, `Level ${level} geschafft!`) });
         setTimeout(() => setLevel(newLvl), 1200);
       }
       setNextClick(num + 1);
@@ -91,11 +92,11 @@ export default function ChimpTest({ onBack, difficulty = 'medium' }) {
       setStrikes(newStrikes);
 
       if (newStrikes >= MAX_STRIKES) {
-        setFb({ type: 'err', msg: `3 strikes! Best: ${Math.max(best, level)} numbers` });
+        setFb({ type: 'err', msg: L(`3 strikes! Best: ${Math.max(best, level)} numbers`, `3 Fehler! Rekord: ${Math.max(best, level)} Zahlen`) });
         setTimeout(() => setEnded(true), 1500);
       } else {
         const newLvl = Math.max(4, level - 1);
-        setFb({ type: 'err', msg: `Strike ${newStrikes}/${MAX_STRIKES}` });
+        setFb({ type: 'err', msg: L(`Strike ${newStrikes}/${MAX_STRIKES}`, `Fehler ${newStrikes}/${MAX_STRIKES}`) });
         setTimeout(() => setLevel(newLvl), 1500);
       }
     }
@@ -105,7 +106,7 @@ export default function ChimpTest({ onBack, difficulty = 'medium' }) {
     return <GameEnd
       gameId={GAME_ID}
       score={Math.max(best, level)}
-      label={`Best: ${Math.max(best, level)} numbers remembered`}
+      label={L(`Best: ${Math.max(best, level)} numbers remembered`, `Rekord: ${Math.max(best, level)} Zahlen gemerkt`)}
       onReplay={() => { setBest(0); setStrikes(0); setEnded(false); setLevel(startLv); }}
       onBack={onBack}
     />;
@@ -117,13 +118,13 @@ export default function ChimpTest({ onBack, difficulty = 'medium' }) {
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Level', value: level, color: 'var(--accent)' },
-        { label: 'Best', value: best || level, color: 'var(--orange)' },
-        { label: 'Strikes', value: `${strikes}/${MAX_STRIKES}`, color: 'var(--red)' },
+        { label: L('Level', 'Level'), value: level, color: 'var(--accent)' },
+        { label: L('Best', 'Rekord'), value: best || level, color: 'var(--orange)' },
+        { label: L('Strikes', 'Fehler'), value: `${strikes}/${MAX_STRIKES}`, color: 'var(--red)' },
       ]} />
       {phase === 'show' && <GameTimer timeLeft={viewLeft} maxTime={viewTime} />}
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
-        {phase === 'show' ? 'Memorize the numbers! They will hide automatically.' : `Click number ${nextClick}`}
+        {phase === 'show' ? L('Memorize the numbers! They will hide automatically.', 'Merk dir die Zahlen! Sie verschwinden gleich.') : L(`Click number ${nextClick}`, `Klick die ${nextClick}`)}
       </p>
       <div style={{
         display: 'grid', gridTemplateColumns: `repeat(${GRID}, 1fr)`, gap: 3,

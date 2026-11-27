@@ -1,27 +1,17 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { translations } from './translations';
+import { getLang, setCurrentLang } from './lang';
 
 const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState(() => {
-    try {
-      return localStorage.getItem('apexmind-lang') || 'en';
-    } catch {
-      return 'en';
-    }
-  });
+  const [lang, setLang] = useState(getLang);
 
-  const toggleLang = () => {
-    const next = lang === 'en' ? 'de' : 'en';
-    setLang(next);
-    try { localStorage.setItem('apexmind-lang', next); } catch {}
-  };
+  // Keep <html lang> right for screen readers and search engines
+  useEffect(() => { setCurrentLang(lang, false); }, [lang]);
 
-  const setLanguage = (l) => {
-    setLang(l);
-    try { localStorage.setItem('apexmind-lang', l); } catch {}
-  };
+  const setLanguage = (l) => setLang(setCurrentLang(l));
+  const toggleLang = () => setLanguage(lang === 'en' ? 'de' : 'en');
 
   const t = translations[lang] || translations.en;
 
@@ -32,6 +22,7 @@ export function LanguageProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useLang() {
   return useContext(LanguageContext);
 }

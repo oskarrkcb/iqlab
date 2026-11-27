@@ -1,7 +1,7 @@
 {
   "name": "IQLab — Cognitive Training",
   "short_name": "IQLab",
-  "description": "Wissenschaftlich fundiertes Gehirntraining: 17+ Spiele für Gedächtnis, Logik und Reaktion.",
+  "description": "Kostenloses Gehirntraining mit über 20 Spielen für Gedächtnis, Logik und Reaktion.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

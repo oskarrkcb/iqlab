@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getPublicProfile } from '../stats';
 import Footer from '../components/Footer';
+import { useLang } from '../i18n/LanguageContext';
+import { L, fmt } from '../i18n/lang';
 
 const RANKS = [
   { name: 'Bronze',      min: 0,     color: '#cd7f32' },
@@ -20,6 +22,7 @@ function getRank(points) {
 
 export default function PublicProfile() {
   const { userId } = useParams();
+  useLang(); // re-render when the language changes
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -44,7 +47,7 @@ export default function PublicProfile() {
   if (loading) {
     return (
       <div style={{ padding: '120px 24px', textAlign: 'center', color: 'var(--gray3)' }}>
-        Lade Profil …
+        {L('Loading profile …', 'Lade Profil …')}
       </div>
     );
   }
@@ -52,8 +55,8 @@ export default function PublicProfile() {
   if (notFound || !profile) {
     return (
       <div style={{ padding: '120px 24px', textAlign: 'center', color: 'var(--gray3)' }}>
-        Profil nicht gefunden.{' '}
-        <Link to="/leaderboard" style={{ color: 'var(--accent)' }}>← Rangliste</Link>
+        {L('Profile not found.', 'Profil nicht gefunden.')}{' '}
+        <Link to="/leaderboard" style={{ color: 'var(--accent)' }}>← {L('Leaderboard', 'Rangliste')}</Link>
       </div>
     );
   }
@@ -64,7 +67,7 @@ export default function PublicProfile() {
   return (
     <>
       <div style={{ maxWidth: 560, margin: '0 auto', padding: '120px 24px 80px' }} className="page-enter">
-        <Link to="/leaderboard" style={backLink}>← Rangliste</Link>
+        <Link to="/leaderboard" style={backLink}>← {L('Leaderboard', 'Rangliste')}</Link>
 
         <div style={cardStyle}>
           <div style={avatarWrap}>
@@ -87,12 +90,12 @@ export default function PublicProfile() {
 
           <div style={statsRow}>
             <div style={statBox}>
-              <span style={statLabel}>Punkte</span>
-              <span style={statValue}>{Number(profile.totalPoints).toLocaleString()}</span>
+              <span style={statLabel}>{L('Points', 'Punkte')}</span>
+              <span style={statValue}>{fmt(profile.totalPoints)}</span>
             </div>
             {profile.rank && (
               <div style={statBox}>
-                <span style={statLabel}>Rang</span>
+                <span style={statLabel}>{L('Rank', 'Rang')}</span>
                 <span style={statValue}>#{profile.rank}</span>
               </div>
             )}

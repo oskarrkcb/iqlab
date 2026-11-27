@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, GameTimer, Feedback, GameEnd, HighScoreBanner } from './GameShell';
 import { R, pick } from './utils';
+import { L } from '../i18n/lang';
 
 const GAME_ID = 'vs-bot';
 
@@ -10,6 +11,8 @@ const BOT_CONFIG = {
   expert:  { accuracy: 0.80, delay:  900 },
   elite:   { accuracy: 0.92, delay:  400 },
 };
+
+const LEVEL_DE = { rookie: 'Anfänger', trained: 'Trainiert', expert: 'Experte', elite: 'Elite' };
 
 const LEVELS = [
   { key: 'rookie',  label: 'Rookie' },
@@ -78,9 +81,9 @@ export default function VsBot({ onBack }) {
       const botCorrect = Math.random() < accuracy;
       if (botCorrect) {
         setBotScore(s => s + 10);
-        setBotFb({ type: 'ok', msg: 'Bot: Correct!' });
+        setBotFb({ type: 'ok', msg: L('Bot: Correct!', 'Bot: Richtig!') });
       } else {
-        setBotFb({ type: 'err', msg: 'Bot: Wrong!' });
+        setBotFb({ type: 'err', msg: L('Bot: Wrong!', 'Bot: Falsch!') });
       }
       setBotThinking(false);
     }, delay);
@@ -155,7 +158,7 @@ export default function VsBot({ onBack }) {
         }}
       >
         <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text)' }}>
-          Choose Bot Difficulty
+          {L('Choose Bot Difficulty', 'Bot-Stärke wählen')}
         </h2>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
@@ -175,7 +178,7 @@ export default function VsBot({ onBack }) {
                 transition: 'background 0.15s, color 0.15s',
               }}
             >
-              {label}
+              {L(label, LEVEL_DE[key])}
             </button>
           ))}
         </div>
@@ -193,7 +196,7 @@ export default function VsBot({ onBack }) {
             cursor: 'pointer',
           }}
         >
-          Start Match
+          {L('Start Match', 'Match starten')}
         </button>
 
         {onBack && (
@@ -208,7 +211,7 @@ export default function VsBot({ onBack }) {
               textDecoration: 'underline',
             }}
           >
-            Back
+            {L('Back', 'Zurück')}
           </button>
         )}
       </div>
@@ -219,12 +222,12 @@ export default function VsBot({ onBack }) {
   if (ended) {
     const won = playerScore > botScore;
     const tied = playerScore === botScore;
-    const resultLabel = won ? 'You Win!' : tied ? 'Draw!' : 'Bot Wins!';
+    const resultLabel = won ? L('You Win!', 'Du gewinnst!') : tied ? L('Draw!', 'Unentschieden!') : L('Bot Wins!', 'Der Bot gewinnt!');
     return (
       <GameEnd
         gameId={GAME_ID}
         score={playerScore}
-        label={`${resultLabel} — You: ${playerScore} vs Bot: ${botScore}`}
+        label={`${resultLabel} · ${L('You', 'Du')}: ${playerScore} vs Bot: ${botScore}`}
         onReplay={goToLobby}
         onBack={onBack}
       />
@@ -237,7 +240,7 @@ export default function VsBot({ onBack }) {
       <HighScoreBanner gameId={GAME_ID} />
       <div className="vs-header">
         <div className="vs-player">
-          <div className="vs-name">You</div>
+          <div className="vs-name">{L('You', 'Du')}</div>
           <div className="vs-score" style={{ color: 'var(--accent)' }}>{playerScore}</div>
         </div>
         <div className="vs-divider">VS</div>
@@ -248,7 +251,7 @@ export default function VsBot({ onBack }) {
       </div>
       <GameTimer timeLeft={timeLeft} maxTime={60} />
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
-        Answer faster and more accurately than the bot to win the round.
+        {L('Answer faster and more accurately than the bot to win the round.', 'Antworte schneller und genauer als der Bot, um die Runde zu gewinnen.')}
       </p>
       {question && (
         <>
@@ -256,7 +259,7 @@ export default function VsBot({ onBack }) {
           {botThinking && (
             <div className="vs-bot-thinking">
               <span className="vs-dot" /><span className="vs-dot" /><span className="vs-dot" />
-              Bot is thinking...
+              {L('Bot is thinking...', 'Bot denkt nach …')}
             </div>
           )}
           <div style={{ display: 'flex', gap: 8 }}>

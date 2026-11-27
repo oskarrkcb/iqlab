@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../i18n/LanguageContext';
+import { L } from '../i18n/lang';
 import './Landing.css';
 
 export default function Landing() {
@@ -108,14 +109,14 @@ export default function Landing() {
         </div>
         <div className="lnd-scroll-hint lnd-hero-fade" style={{animationDelay:'1.2s'}}>
           <div className="lnd-scroll-line" />
-          <span className="lnd-scroll-text">Scroll</span>
+          <span className="lnd-scroll-text">{L('Scroll', 'Scrollen')}</span>
         </div>
       </section>
 
       {/* STATS BAR */}
       <div className="lnd-stats">
         <div className="lnd-stats-inner">
-          <div className="lnd-stat-block fade-up" data-d="0"><div className="lnd-stat-num">17</div><div className="lnd-stat-lbl">{lnd.statsExLabel}</div></div>
+          <div className="lnd-stat-block fade-up" data-d="0"><div className="lnd-stat-num">20+</div><div className="lnd-stat-lbl">{lnd.statsExLabel}</div></div>
           <div className="lnd-stat-block fade-up" data-d="100"><div className="lnd-stat-num">6</div><div className="lnd-stat-lbl">{lnd.statsDomsLabel}</div></div>
           <div className="lnd-stat-block fade-up" data-d="200"><div className="lnd-stat-num">5 min</div><div className="lnd-stat-lbl">{lnd.statsMinLabel}</div></div>
           <div className="lnd-stat-block fade-up" data-d="300"><div className="lnd-stat-num">{lnd.statsFreeVal}</div><div className="lnd-stat-lbl">{lnd.statsFreeLabel}</div></div>
@@ -135,7 +136,7 @@ export default function Landing() {
       <div>
         <div className="lnd-split">
           <div className="lnd-split-img fade-left" data-d="0">
-            <img src="/nasa-brain.jpg" alt="Neural" loading="lazy" decoding="async" />
+            <img src="/nasa-brain.webp" alt="Neural" loading="lazy" decoding="async" />
             <div className="lnd-img-fade" />
           </div>
           <div className="lnd-split-content">
@@ -163,7 +164,7 @@ export default function Landing() {
               <div className="lnd-b-num">01 — {lnd.bento1Tag}</div>
               <div className="lnd-b-title">{lnd.bento1Title}</div>
               <div className="lnd-b-desc">{lnd.bento1Desc}</div>
-              <div className="lnd-live-label"><span className="lnd-live-dot"/>Live Session Data</div>
+              <div className="lnd-live-label"><span className="lnd-live-dot"/>{L('Example session', 'Beispiel-Session')}</div>
               <div className="lnd-mini-bars">
                 <div className="lnd-mb-row"><span className="lnd-mb-lbl">{lnd.mbMem}</span><div className="lnd-mb-track"><div className="lnd-mb-fill" data-w="78"/></div><span className="lnd-mb-val">78%</span></div>
                 <div className="lnd-mb-row"><span className="lnd-mb-lbl">{lnd.mbSpeed}</span><div className="lnd-mb-track"><div className="lnd-mb-fill" data-w="62"/></div><span className="lnd-mb-val">62%</span></div>
@@ -188,14 +189,14 @@ export default function Landing() {
           </div>
           <div className="lnd-games-grid">
             {[
-              {cat:'Logic',name:'Number Series',desc:'Identify patterns in number sequences'},
-              {cat:'IQ',name:'Matrix Puzzle',desc:'Solve visual analogies and patterns'},
-              {cat:'Memory',name:'Dual N-Back',desc:'The gold standard for working memory'},
-              {cat:'Math',name:'Speed Math',desc:'Push your arithmetic reaction speed'},
-              {cat:'Focus',name:'Schulte Tables',desc:'Train peripheral vision and attention'},
-              {cat:'IQ',name:'Ravens Matrices',desc:'Abstract reasoning, fluid intelligence'},
-              {cat:'Memory',name:'Chimp Test',desc:'Beat the chimp at visual memory'},
-              {cat:'Logic',name:'Syllogisms',desc:'Master logical deduction'},
+              {cat:L('Logic','Logik'),name:L('Number Series','Zahlenreihen'),desc:L('Identify patterns in number sequences','Erkenne Muster in Zahlenfolgen')},
+              {cat:'IQ',name:L('Matrix Puzzle','Matrix-Rätsel'),desc:L('Solve number grids and patterns','Löse Zahlengitter und Muster')},
+              {cat:L('Memory','Gedächtnis'),name:'Dual N-Back',desc:L('A classic task for working memory','Ein Klassiker fürs Arbeitsgedächtnis')},
+              {cat:L('Math','Mathe'),name:'Speed Math',desc:L('Push your arithmetic speed','Werde schneller im Kopfrechnen')},
+              {cat:L('Focus','Fokus'),name:L('Schulte Tables','Schulte-Tafeln'),desc:L('Train peripheral vision and attention','Trainiere Blickfeld und Aufmerksamkeit')},
+              {cat:'IQ',name:L('Matrices','Matrizen'),desc:L('Abstract reasoning with shapes','Abstraktes Denken mit Formen')},
+              {cat:L('Memory','Gedächtnis'),name:L('Chimp Test','Chimp-Test'),desc:L('Beat the chimp at visual memory','Schlag den Schimpansen beim Bildgedächtnis')},
+              {cat:L('Logic','Logik'),name:L('Syllogisms','Syllogismen'),desc:L('Master logical deduction','Meistere logische Schlüsse')},
             ].map((g, i) => (
               <Link key={g.name} to="/training" className={`lnd-g-card fade-up`} data-d={i * 80}>
                 <div className="lnd-g-cat">{g.cat}</div>
@@ -217,7 +218,7 @@ export default function Landing() {
             <p className="lnd-sub fade-left" data-d="200">{lnd.modulesDesc}</p>
           </div>
           <div className="lnd-split-img fade-right" data-d="0">
-            <img src="/gemini-domain.png" alt="Neural connections" loading="lazy" decoding="async" style={{objectPosition:'center top'}} />
+            <img src="/gemini-domain.webp" alt="Neural connections" loading="lazy" decoding="async" style={{objectPosition:'center top'}} />
           </div>
         </div>
       </div>
@@ -225,7 +226,7 @@ export default function Landing() {
       {/* NEURO SCORE */}
       <div className="lnd-iq-wrap">
         <div className="lnd-iq-img fade-left" data-d="0">
-          <img src="/resource-iq.jpg" alt="Brain Training" loading="lazy" decoding="async" />
+          <img src="/resource-iq.webp" alt="Brain Training" loading="lazy" decoding="async" />
         </div>
         <div className="lnd-iq-content">
           <div className="lnd-eye fade-right" data-d="100">{lnd.iqTag}</div>
@@ -233,8 +234,8 @@ export default function Landing() {
           <p className="lnd-sub fade-right" data-d="300">{lnd.iqDesc}</p>
           <div className="lnd-iq-kpis fade-right" data-d="400">
             <div className="lnd-iq-kpi"><div className="lnd-iq-kpi-v blue" data-count="87">0</div><div className="lnd-iq-kpi-l">Neuro Score</div></div>
-            <div className="lnd-iq-kpi"><div className="lnd-iq-kpi-v" data-count="84" data-suffix="%">0%</div><div className="lnd-iq-kpi-l">Logic</div></div>
-            <div className="lnd-iq-kpi"><div className="lnd-iq-kpi-v" data-count="76" data-suffix="%">0%</div><div className="lnd-iq-kpi-l">Patterns</div></div>
+            <div className="lnd-iq-kpi"><div className="lnd-iq-kpi-v" data-count="84" data-suffix="%">0%</div><div className="lnd-iq-kpi-l">{L('Logic', 'Logik')}</div></div>
+            <div className="lnd-iq-kpi"><div className="lnd-iq-kpi-v" data-count="76" data-suffix="%">0%</div><div className="lnd-iq-kpi-l">{L('Patterns', 'Muster')}</div></div>
           </div>
           <Link to="/training" className="btn-fill fade-right" data-d="500" style={{alignSelf:'flex-start',marginTop:'8px'}}>{lnd.ctaTrain} →</Link>
         </div>

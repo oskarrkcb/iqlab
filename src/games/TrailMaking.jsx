@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, Feedback, GameEnd, HighScoreBanner } from './GameShell';
 import { R } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'trail';
 
 // Trail Making Test: tap the circles in order as fast as possible.
@@ -61,7 +62,7 @@ export default function TrailMaking({ onBack, difficulty = 'medium' }) {
     if (i < next) return; // already done
     if (!running) {
       // The clock starts with the first tap
-      if (i !== 0) { setWrong(i); setFb({ type: 'warn', msg: `Start with ${circles[0].label}` }); return; }
+      if (i !== 0) { setWrong(i); setFb({ type: 'warn', msg: L(`Start with ${circles[0].label}`, `Fang mit ${circles[0].label} an`) }); return; }
       startRef.current = performance.now();
       setRunning(true);
       tickRef.current = setInterval(() => setElapsed((performance.now() - startRef.current) / 1000), 100);
@@ -69,7 +70,7 @@ export default function TrailMaking({ onBack, difficulty = 'medium' }) {
     if (i !== next) {
       setWrong(i);
       setErrors(e => e + 1);
-      setFb({ type: 'err', msg: `Next is ${circles[next].label}` });
+      setFb({ type: 'err', msg: L(`Next is ${circles[next].label}`, `Als Nächstes kommt ${circles[next].label}`) });
       return;
     }
     setWrong(-1); setFb(null);
@@ -83,7 +84,7 @@ export default function TrailMaking({ onBack, difficulty = 'medium' }) {
       const res = { secs, errors };
       const all = [...results, res];
       setResults(all);
-      setFb({ type: 'ok', msg: `Done in ${secs.toFixed(1)}s${errors ? ` · ${errors} error${errors > 1 ? 's' : ''}` : ''}` });
+      setFb({ type: 'ok', msg: L(`Done in ${secs.toFixed(1)}s${errors ? ` · ${errors} error${errors > 1 ? 's' : ''}` : ''}`, `Fertig in ${secs.toFixed(1)}s${errors ? ` · ${errors} Fehler` : ''}`) });
       if (all.length >= BOARDS) setTimeout(() => setEnded(true), 1400);
       else setTimeout(() => { setBoard(b => b + 1); newBoard(); }, 1400);
     }
@@ -102,7 +103,7 @@ export default function TrailMaking({ onBack, difficulty = 'medium' }) {
         score={score}
         correct={count * BOARDS}
         total={count * BOARDS + errs}
-        label={`Ø ${avg.toFixed(1)}s per trail · ${errs} errors · Part ${mode}`}
+        label={L(`Ø ${avg.toFixed(1)}s per trail · ${errs} errors · Part ${mode}`, `Ø ${avg.toFixed(1)}s pro Pfad · ${errs} Fehler · Teil ${mode}`)}
         onReplay={restart}
         onBack={onBack}
       />
@@ -115,12 +116,13 @@ export default function TrailMaking({ onBack, difficulty = 'medium' }) {
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Trail', value: `${Math.min(board + 1, BOARDS)}/${BOARDS}`, color: 'var(--orange)' },
-        { label: 'Time', value: `${elapsed.toFixed(1)}s`, color: 'var(--accent)' },
-        { label: 'Errors', value: errors, color: 'var(--red)' },
+        { label: L('Trail', 'Pfad'), value: `${Math.min(board + 1, BOARDS)}/${BOARDS}`, color: 'var(--orange)' },
+        { label: L('Time', 'Zeit'), value: `${elapsed.toFixed(1)}s`, color: 'var(--accent)' },
+        { label: L('Errors', 'Fehler'), value: errors, color: 'var(--red)' },
       ]} />
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
-        {mode === 'A' ? 'Tap the numbers in order: 1 → 2 → 3 …' : 'Alternate numbers and letters: 1 → A → 2 → B → 3 …'} The clock starts with your first tap.
+        {mode === 'A' ? L('Tap the numbers in order: 1 → 2 → 3 …', 'Tipp die Zahlen der Reihe nach an: 1 → 2 → 3 …') : L('Alternate numbers and letters: 1 → A → 2 → B → 3 …', 'Abwechselnd Zahl und Buchstabe: 1 → A → 2 → B → 3 …')}
+        {L(' The clock starts with your first tap.', ' Die Zeit läuft ab deinem ersten Tipp.')}
       </p>
       <div style={{
         position: 'relative', width: '100%', maxWidth: 420, aspectRatio: '1', margin: '0 auto',

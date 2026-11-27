@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { GameStats, Feedback, GameEnd, HighScoreBanner } from './GameShell';
 import { R } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'corsi';
 
 // Corsi block-tapping test: visual-spatial working memory.
@@ -79,7 +80,7 @@ export default function CorsiBlock({ onBack, difficulty = 'medium' }) {
       const left = lives - 1;
       setLives(left);
       setStats(s => ({ ok: s.ok, tries: s.tries + 1 }));
-      setFb({ type: 'err', msg: `Wrong block${left > 0 ? ` · ${left} ${left === 1 ? 'life' : 'lives'} left` : ''}` });
+      setFb({ type: 'err', msg: L(`Wrong block${left > 0 ? ` · ${left} ${left === 1 ? 'life' : 'lives'} left` : ''}`, `Falscher Block${left > 0 ? ` · noch ${left} ${left === 1 ? 'Leben' : 'Leben'}` : ''}`) });
       if (left <= 0) later(() => setEnded(true), 1600);
       else later(() => startRound(span), 1600);
       return;
@@ -88,7 +89,7 @@ export default function CorsiBlock({ onBack, difficulty = 'medium' }) {
       setPhase('result');
       setBest(b0 => Math.max(b0, span));
       setStats(s => ({ ok: s.ok + 1, tries: s.tries + 1 }));
-      setFb({ type: 'ok', msg: `Span ${span} correct! Next: ${span + 1} blocks` });
+      setFb({ type: 'ok', msg: L(`Span ${span} correct! Next: ${span + 1} blocks`, `Spanne ${span} richtig! Weiter mit ${span + 1} Blöcken`) });
       later(() => { setSpan(span + 1); startRound(span + 1); }, 1300);
     }
   };
@@ -100,7 +101,7 @@ export default function CorsiBlock({ onBack, difficulty = 'medium' }) {
         score={best}
         correct={stats.ok}
         total={stats.tries}
-        label={`Best span: ${best} blocks${backward ? ' (backward)' : ''}`}
+        label={L(`Best span: ${best} blocks${backward ? ' (backward)' : ''}`, `Beste Spanne: ${best} Blöcke${backward ? ' (rückwärts)' : ''}`)}
         onReplay={restart}
         onBack={onBack}
       />
@@ -111,14 +112,14 @@ export default function CorsiBlock({ onBack, difficulty = 'medium' }) {
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Span', value: span, color: 'var(--accent)' },
-        { label: 'Best', value: best, color: 'var(--orange)' },
-        { label: 'Lives', value: lives, color: 'var(--red)' },
+        { label: L('Span', 'Spanne'), value: span, color: 'var(--accent)' },
+        { label: L('Best', 'Rekord'), value: best, color: 'var(--orange)' },
+        { label: L('Lives', 'Leben'), value: lives, color: 'var(--red)' },
       ]} />
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
-        {phase === 'ready' && `Blocks will light up one by one. Tap them in the same order${backward ? ' — but backwards, last one first' : ''}.`}
-        {phase === 'show' && 'Watch…'}
-        {phase === 'input' && (backward ? 'Your turn — tap them in REVERSE order' : 'Your turn — tap them in the same order')}
+        {phase === 'ready' && L(`Blocks will light up one by one. Tap them in the same order${backward ? ' — but backwards, last one first' : ''}.`, `Die Blöcke leuchten nacheinander auf. Tipp sie in derselben Reihenfolge an${backward ? ', aber rückwärts, den letzten zuerst' : ''}.`)}
+        {phase === 'show' && L('Watch…', 'Gut aufpassen …')}
+        {phase === 'input' && (backward ? L('Your turn — tap them in REVERSE order', 'Du bist dran: tipp sie in UMGEKEHRTER Reihenfolge') : L('Your turn — tap them in the same order', 'Du bist dran: tipp sie in derselben Reihenfolge'))}
         {phase === 'result' && ' '}
       </p>
       <div style={{
@@ -132,7 +133,7 @@ export default function CorsiBlock({ onBack, difficulty = 'medium' }) {
             <button
               key={i}
               type="button"
-              aria-label={`Block ${i + 1}`}
+              aria-label={`${L('Block', 'Block')} ${i + 1}`}
               onClick={() => tap(i)}
               style={{
                 position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, transform: 'translate(-50%, -50%)',
@@ -148,7 +149,7 @@ export default function CorsiBlock({ onBack, difficulty = 'medium' }) {
         })}
       </div>
       {phase === 'ready' && (
-        <button className="btn btn-primary btn-w" style={{ marginTop: 16 }} onClick={() => startRound(span)}>Start</button>
+        <button className="btn btn-primary btn-w" style={{ marginTop: 16 }} onClick={() => startRound(span)}>{L('Start', 'Start')}</button>
       )}
       {phase === 'input' && (
         <p style={{ textAlign: 'center', color: 'var(--gray2)', fontSize: 12, marginTop: 10 }}>

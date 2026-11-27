@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, GameTimer, Feedback, GameEnd, HighScoreBanner } from './GameShell';
 import { useKeySelect } from './useKeySelect';
 import { R, shuf } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'rotation';
 
 // Shape templates grouped by complexity
@@ -177,7 +178,7 @@ export default function MentalRotation({ onBack, difficulty = 'medium', timerMod
     if (!zen && timeLeft <= 0 && !answered) {
       setAnswered(true);
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: "Time's up!" });
+      setFb({ type: 'err', msg: L('Time\'s up!', 'Zeit abgelaufen!') });
       setTimeout(nextRound, 2000);
     }
   }, [timeLeft, answered, nextRound]);
@@ -190,10 +191,10 @@ export default function MentalRotation({ onBack, difficulty = 'medium', timerMod
     const ok = i === correctIdx;
     if (ok) {
       setState(s => ({ ...s, sc: s.sc + 10, sr: s.sr + 1, ok: s.ok + 1 }));
-      setFb({ type: 'ok', msg: 'Correct! +10' });
+      setFb({ type: 'ok', msg: L('Correct! +10', 'Richtig! +10') });
     } else {
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: `Wrong! Option ${correctIdx + 1} was correct.` });
+      setFb({ type: 'err', msg: L(`Wrong! Option ${correctIdx + 1} was correct.`, `Falsch! Richtig war Option ${correctIdx + 1}.`) });
     }
     setTimeout(nextRound, 1500);
   }, [answered, correctIdx, stopTimer, nextRound]);
@@ -206,7 +207,7 @@ export default function MentalRotation({ onBack, difficulty = 'medium', timerMod
       score={state.sc}
       correct={state.ok}
       total={MX}
-      label={`${state.sc} points · ${MX} shapes`}
+      label={L(`${state.sc} points · ${MX} shapes`, `${state.sc} Punkte · ${MX} Formen`)}
       onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }}
       onBack={onBack}
     />
@@ -216,16 +217,16 @@ export default function MentalRotation({ onBack, difficulty = 'medium', timerMod
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Points', value: state.sc, color: 'var(--accent)' },
-        { label: 'Round', value: `${state.rn}/${MX}`, color: 'var(--orange)' },
-        { label: 'Streak', value: state.sr, color: 'var(--green)' },
+        { label: L('Points', 'Punkte'), value: state.sc, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${state.rn}/${MX}`, color: 'var(--orange)' },
+        { label: L('Streak', 'Serie'), value: state.sr, color: 'var(--green)' },
       ]} />
       {!zen && <GameTimer timeLeft={timeLeft} maxTime={timeLimit} />}
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
         Which option is a rotation of the original? (Not a mirror/reflection)
       </p>
       <div style={{ textAlign: 'center', marginBottom: 20 }}>
-        <p style={{ fontSize: 11, color: 'var(--gray3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>Original</p>
+        <p style={{ fontSize: 11, color: 'var(--gray3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{L('Original', 'Original')}</p>
         <ShapeGrid shape={original.length ? original : [[0,0]]} size={cellSize} />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(optionCount, 4)}, 1fr)`, gap: 12, maxWidth: optionCount > 4 ? 600 : 520, margin: '0 auto' }}>

@@ -5,6 +5,7 @@ import Landing from './pages/Landing';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/AuthContext';
+import SkipLink from './components/SkipLink';
 
 const Login = lazy(() => import('./pages/Login'));
 const Onboarding = lazy(() => import('./pages/Onboarding'));
@@ -12,6 +13,8 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Training = lazy(() => import('./pages/Training'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Privacy = lazy(() => import('./pages/Privacy'));
+const Imprint = lazy(() => import('./pages/Imprint'));
+const Terms = lazy(() => import('./pages/Terms'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const Profile = lazy(() => import('./pages/Profile'));
 const PublicProfile = lazy(() => import('./pages/PublicProfile'));
@@ -28,7 +31,7 @@ export default function App() {
     <LanguageProvider>
       <AuthProvider>
         <BrowserRouter>
-          <a href="#main-content" className="skip-link">Zum Inhalt springen</a>
+          <SkipLink />
           <Navbar />
           <main id="main-content">
           <Suspense fallback={null}>
@@ -39,6 +42,8 @@ export default function App() {
               <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
               <Route path="/training" element={<Training />} />
               <Route path="/privacy" element={<Privacy />} />
+              <Route path="/imprint" element={<Imprint />} />
+              <Route path="/terms" element={<Terms />} />
               <Route path="/leaderboard" element={<Leaderboard />} />
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/player/:userId" element={<PublicProfile />} />

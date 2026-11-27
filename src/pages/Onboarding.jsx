@@ -66,7 +66,6 @@ export default function Onboarding() {
     if (step < STEPS.length - 1) {
       setTimeout(() => setStep(step + 1), 400);
     } else {
-      console.log('Onboarding complete:', newAnswers);
       setTimeout(() => navigate('/dashboard'), 600);
     }
   };

@@ -15,12 +15,12 @@ test.describe('IQLab smoke', () => {
 
   test('public leaderboard route loads', async ({ page }) => {
     await page.goto(BASE + '/leaderboard');
-    await expect(page.getByRole('heading', { name: 'World Rankings' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Leaderboard|Rangliste/ })).toBeVisible();
   });
 
   test('privacy page is reachable', async ({ page }) => {
     await page.goto(BASE + '/privacy');
-    await expect(page.getByRole('heading', { name: /Datenschutz/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Datenschutz|Privacy/i })).toBeVisible();
   });
 
   test('training demo: speed math is playable without login', async ({ page }) => {

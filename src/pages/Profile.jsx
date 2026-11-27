@@ -2,10 +2,18 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
+import { friendlyError } from '../lib/errors';
+import { useLang } from '../i18n/LanguageContext';
+import { L } from '../i18n/lang';
 import Footer from '../components/Footer';
 
+// Same rules as the database (docs/supabase-launch-hardening.sql)
+const NAME_RE = /^[A-Za-z0-9ÄÖÜäöüß_\- ]+$/;
+const AVATAR_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
 export default function Profile() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, resetPassword } = useAuth();
+  useLang(); // re-render when the language changes
   const nav = useNavigate();
 
   const [displayName, setDisplayName] = useState('');
@@ -41,63 +49,74 @@ export default function Profile() {
   const handleSave = async (e) => {
     e.preventDefault();
     setErr(null); setMsg(null);
-    const trimmed = displayName.trim();
-    if (trimmed.length < 3) { setErr('Username muss mindestens 3 Zeichen haben.'); return; }
-    if (trimmed.length > 24) { setErr('Username darf maximal 24 Zeichen haben.'); return; }
-    if (!/^[a-zA-Z0-9_\- ]+$/.test(trimmed)) { setErr('Nur Buchstaben, Zahlen, _ und - erlaubt.'); return; }
+    const trimmed = displayName.trim().replace(/\s+/g, ' ');
+    if (trimmed.length < 3) { setErr(L('Username needs at least 3 characters.', 'Der Benutzername braucht mindestens 3 Zeichen.')); return; }
+    if (trimmed.length > 24) { setErr(L('Username can have at most 24 characters.', 'Der Benutzername darf höchstens 24 Zeichen haben.')); return; }
+    if (!NAME_RE.test(trimmed)) { setErr(L('Only letters, numbers, spaces, _ and - are allowed.', 'Erlaubt sind nur Buchstaben, Zahlen, Leerzeichen, _ und -.')); return; }
 
     setSaving(true);
     const { error } = await supabase
       .from('profiles')
-      .upsert({ id: user.id, display_name: trimmed, avatar_url: avatarUrl || null, bio: bio || null });
+      .upsert({ id: user.id, display_name: trimmed, avatar_url: avatarUrl || null, bio: bio.trim().slice(0, 160) || null });
     setSaving(false);
-    if (error) { setErr(error.message); return; }
-    setMsg('Profil gespeichert.');
+    if (error) { setErr(friendlyError(error)); return; }
+    setDisplayName(trimmed);
+    setMsg(L('Profile saved.', 'Profil gespeichert.'));
     setTimeout(() => setMsg(null), 2200);
   };
 
   const handleAvatarUpload = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { setErr('Bild max. 2 MB.'); return; }
+    const ext = AVATAR_TYPES[file.type];
+    if (!ext) { setErr(L('Only JPG, PNG or WebP images are allowed.', 'Erlaubt sind nur JPG, PNG oder WebP.')); return; }
+    if (file.size > 2 * 1024 * 1024) { setErr(L('The image is too large (max. 2 MB).', 'Das Bild ist zu groß, maximal 2 MB.')); return; }
     setUploading(true); setErr(null);
-    const ext = file.name.split('.').pop();
     const path = `${user.id}/avatar.${ext}`;
-    const { error: upErr } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
-    if (upErr) { setErr(upErr.message); setUploading(false); return; }
+    const { error: upErr } = await supabase.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type });
+    if (upErr) { setErr(friendlyError(upErr)); setUploading(false); return; }
     const { data } = supabase.storage.from('avatars').getPublicUrl(path);
     const url = data.publicUrl + `?t=${Date.now()}`;
-    setAvatarUrl(url);
-    await supabase.from('profiles').update({ avatar_url: url }).eq('id', user.id);
+    const { error: dbErr } = await supabase.from('profiles').update({ avatar_url: url }).eq('id', user.id);
     setUploading(false);
-    setMsg('Avatar gespeichert.');
+    if (dbErr) { setErr(friendlyError(dbErr)); return; }
+    setAvatarUrl(url);
+    setMsg(L('Avatar saved.', 'Profilbild gespeichert.'));
     setTimeout(() => setMsg(null), 2200);
   };
 
   const handlePasswordReset = async () => {
     if (!user?.email) return;
-    const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
-      redirectTo: `${window.location.origin}/login`,
-    });
-    if (error) setErr(error.message);
-    else setMsg('Passwort-Reset-Mail gesendet.');
+    setErr(null); setMsg(null);
+    // resetPassword links back to /login?reset=1, which shows the "new password" form
+    const { error } = await resetPassword(user.email);
+    if (error) setErr(friendlyError(error));
+    else setMsg(L('We sent you an email with a reset link.', 'Wir haben dir eine E-Mail mit einem Reset-Link geschickt.'));
   };
 
+  // Deletes the whole account: avatar files, then the login account in the
+  // database (profile, results and IQ tests are removed with it).
   const handleDelete = async () => {
-    setSaving(true);
-    // Delete profile row (RLS allows owner). Game data cascades via FK if set up.
-    await supabase.from('profiles').delete().eq('id', user.id);
-    // Note: full auth user deletion requires service role on the server.
-    // We sign out and let user contact support for full erasure (Privacy §9).
+    setSaving(true); setErr(null); setMsg(null);
+    const { data: files } = await supabase.storage.from('avatars').list(user.id);
+    if (files?.length) {
+      await supabase.storage.from('avatars').remove(files.map(f => `${user.id}/${f.name}`));
+    }
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) {
+      setSaving(false);
+      setErr(friendlyError(error));
+      return;
+    }
+    nav('/', { replace: true });
     await signOut();
-    setSaving(false);
-    nav('/');
   };
 
   if (!user) {
     return (
       <div style={{ padding: '120px 24px', textAlign: 'center', color: 'var(--gray2)' }}>
-        Bitte zuerst <Link to="/login" style={{ color: 'var(--accent)' }}>einloggen</Link>.
+        {L('Please ', 'Bitte zuerst ')}<Link to="/login" style={{ color: 'var(--accent)' }}>{L('sign in', 'einloggen')}</Link>{L(' first.', '.')}
       </div>
     );
   }
@@ -109,11 +128,11 @@ export default function Profile() {
       <div className="page-enter" style={{ maxWidth: 640, margin: '0 auto', padding: '120px 24px 80px' }}>
         <Link to="/dashboard" style={backLink}>← Dashboard</Link>
 
-        <h1 style={titleStyle}>Profil</h1>
-        <p style={subtitleStyle}>Verwalte deinen Benutzernamen, Avatar und Account-Einstellungen.</p>
+        <h1 style={titleStyle}>{L('Profile', 'Profil')}</h1>
+        <p style={subtitleStyle}>{L('Manage your username, avatar and account settings.', 'Verwalte Benutzernamen, Profilbild und Konto.')}</p>
 
         {loading ? (
-          <p style={{ color: 'var(--gray3)', marginTop: 40 }}>Lade Profil …</p>
+          <p style={{ color: 'var(--gray3)', marginTop: 40 }}>{L('Loading profile …', 'Lade Profil …')}</p>
         ) : (
           <>
             <div style={avatarWrap}>
@@ -123,43 +142,43 @@ export default function Profile() {
                 <div style={avatarFallback}>{initials}</div>
               )}
               <div>
-                <div style={{ color: 'var(--white)', fontWeight: 700, fontSize: 18 }}>{displayName || 'Unbenannt'}</div>
+                <div style={{ color: 'var(--white)', fontWeight: 700, fontSize: 18 }}>{displayName || L('Unnamed', 'Unbenannt')}</div>
                 <div style={{ color: 'var(--gray3)', fontSize: 12, marginTop: 2 }}>{user.email}</div>
               </div>
             </div>
 
             <form onSubmit={handleSave} style={formStyle}>
               <label style={labelStyle}>
-                <span>Benutzername</span>
+                <span>{L('Username', 'Benutzername')}</span>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Dein Anzeigename"
+                  placeholder={L('Your display name', 'Dein Anzeigename')}
                   maxLength={24}
                   style={inputStyle}
                   autoComplete="off"
                 />
-                <small style={hintStyle}>3–24 Zeichen, sichtbar im Leaderboard.</small>
+                <small style={hintStyle}>{L('3–24 characters. Visible to everyone in the leaderboard. Please don\'t use your real name.', '3–24 Zeichen. Für alle in der Rangliste sichtbar. Nimm am besten nicht deinen echten Namen.')}</small>
               </label>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--gray2)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Avatar</span>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--gray2)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>{L('Avatar', 'Profilbild')}</span>
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
                   <span style={{ ...secondaryBtn, padding: '8px 14px', fontSize: 12 }}>
-                    {uploading ? 'Lädt hoch …' : 'Bild auswählen'}
+                    {uploading ? L('Uploading …', 'Lädt hoch …') : L('Choose image', 'Bild auswählen')}
                   </span>
-                  <input type="file" accept="image/*" onChange={handleAvatarUpload} style={{ display: 'none' }} disabled={uploading} />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleAvatarUpload} style={{ display: 'none' }} disabled={uploading} />
                 </label>
-                <small style={hintStyle}>Max. 2 MB. JPG, PNG oder WebP.</small>
+                <small style={hintStyle}>{L('Max. 2 MB. JPG, PNG or WebP. Visible to everyone.', 'Max. 2 MB. JPG, PNG oder WebP. Für alle sichtbar.')}</small>
               </div>
 
               <label style={labelStyle}>
-                <span>Bio (optional)</span>
+                <span>{L('Bio (optional, public)', 'Bio (optional, öffentlich)')}</span>
                 <textarea
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Kurz über dich …"
+                  placeholder={L('A few words about you …', 'Kurz über dich …')}
                   maxLength={160}
                   rows={3}
                   style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }}
@@ -170,41 +189,40 @@ export default function Profile() {
               {msg && <div style={okStyle}>{msg}</div>}
 
               <button type="submit" disabled={saving} className="btn btn-primary" style={{ marginTop: 8 }}>
-                {saving ? 'Speichere …' : 'Speichern'}
+                {saving ? L('Saving …', 'Speichere …') : L('Save', 'Speichern')}
               </button>
             </form>
 
             <hr style={hrStyle} />
 
-            <h2 style={h2Style}>Account</h2>
+            <h2 style={h2Style}>{L('Account', 'Konto')}</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <button type="button" onClick={handlePasswordReset} style={secondaryBtn}>
-                Passwort-Reset-Mail anfordern
+                {L('Send password reset email', 'Passwort-Reset-Mail anfordern')}
               </button>
               <button type="button" onClick={signOut} style={secondaryBtn}>
-                Abmelden
+                {L('Sign out', 'Abmelden')}
               </button>
             </div>
 
             <hr style={hrStyle} />
 
-            <h2 style={{ ...h2Style, color: 'var(--red, #ef4444)' }}>Gefahrenzone</h2>
+            <h2 style={{ ...h2Style, color: 'var(--red, #ef4444)' }}>{L('Delete account', 'Konto löschen')}</h2>
             <p style={{ color: 'var(--gray3)', fontSize: 13, marginBottom: 12 }}>
-              Beim Löschen wird dein Profil entfernt. Für vollständige Account-Löschung
-              (inkl. Auth-Datensatz) kontaktiere uns unter{' '}
-              <a href="mailto:iqlab.app@gmail.com" style={{ color: 'var(--accent)' }}>iqlab.app@gmail.com</a>.
+              {L('This permanently deletes your account, profile, avatar, all game results and IQ tests. It cannot be undone.',
+                 'Damit löschst du dein Konto, Profil, Profilbild, alle Spielergebnisse und IQ-Tests endgültig. Das lässt sich nicht rückgängig machen.')}
             </p>
             {!confirmDelete ? (
               <button type="button" onClick={() => setConfirmDelete(true)} style={dangerBtn}>
-                Profil löschen
+                {L('Delete account', 'Konto löschen')}
               </button>
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
                 <button type="button" onClick={handleDelete} disabled={saving} style={dangerBtn}>
-                  Wirklich löschen
+                  {saving ? L('Deleting …', 'Lösche …') : L('Yes, delete everything', 'Ja, alles löschen')}
                 </button>
                 <button type="button" onClick={() => setConfirmDelete(false)} style={secondaryBtn}>
-                  Abbrechen
+                  {L('Cancel', 'Abbrechen')}
                 </button>
               </div>
             )}

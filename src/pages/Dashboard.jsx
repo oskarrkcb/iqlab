@@ -5,6 +5,7 @@ import { getAllStats, getHighScore, getLeaderboard, getUserRank } from '../stats
 import { recommendations, progress } from '../insights';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
+import { L, fmt } from '../i18n/lang';
 import './Dashboard.css';
 
 // ── Rank system ──
@@ -36,7 +37,7 @@ function RankBadge({ points, size = 'normal' }) {
       fontSize: isSmall ? 10 : 11, fontWeight: 700, color: rank.color,
       letterSpacing: 0.5, whiteSpace: 'nowrap',
     }}
-      title={next ? `Next: ${next.name} (${next.min.toLocaleString()} pts)` : 'Max rank!'}
+      title={next ? L(`Next: ${next.name} (${fmt(next.min)} pts)`, `Nächster Rang: ${next.name} (${fmt(next.min)} Pkt.)`) : L('Max rank!', 'Höchster Rang!')}
     >
       {rank.name}
     </span>
@@ -61,7 +62,7 @@ const NAME_KEYS = {
   algo: 'algo', corsi: 'corsi', trail: 'trail', gonogo: 'goNoGo', hanoi: 'hanoi', tricks: 'mathTricks',
 };
 
-const LEVEL_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard', 'really-hard': 'Really Hard' };
+const levelName = (d) => ({ easy: L('Easy', 'Leicht'), medium: L('Medium', 'Mittel'), hard: L('Hard', 'Schwer'), 'really-hard': L('Really Hard', 'Sehr schwer') }[d] || d);
 
 const TEXT = {
   de: {
@@ -270,7 +271,7 @@ export default function Dashboard() {
   const avgPotential = Math.round((realPotential.logic + realPotential.math + realPotential.mem) / 3);
 
   // Today's date for the header subtitle
-  const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const todayLabel = new Date().toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
   // Scores with data only
   const playedScores = exerciseScores.filter(e => e.highScore > 0);
@@ -298,17 +299,17 @@ export default function Dashboard() {
   // Condition summary text
   const conditionText = useMemo(() => {
     const score = sleep - stress * 0.6;
-    if (score >= 7) return 'Optimal — your brain is primed for deep work';
-    if (score >= 5) return 'Good — moderate performance expected';
-    if (score >= 3) return 'Fair — stick to shorter sessions today';
-    return 'Low — rest may help more than training';
+    if (score >= 7) return L('Great: a good day for a longer session', 'Super: ein guter Tag für eine längere Session');
+    if (score >= 5) return L('Good: train as usual', 'Gut: trainier wie gewohnt');
+    if (score >= 3) return L('So-so: keep today\'s sessions short', 'Mittel: heute lieber kurze Sessions');
+    return L('Low: rest may help more than training', 'Schwach: Erholung hilft heute vielleicht mehr als Training');
   }, [sleep, stress]);
 
   if (loading) {
     return (
       <div className="page-enter db-page">
         <div className="db-inner" style={{ padding: '80px 0', textAlign: 'center', color: 'var(--gray3)' }}>
-          Loading your data...
+          {L('Loading your data …', 'Lade deine Daten …')}
         </div>
       </div>
     );
@@ -385,7 +386,7 @@ export default function Dashboard() {
             ) : progressRows.map(r => (
               <div key={r.gameId} className="db-prog-row">
                 <span className="db-prog-name">
-                  {gameName(r.gameId)} <span className="db-prog-level">· {LEVEL_NAMES[r.level] || r.level}</span>
+                  {gameName(r.gameId)} <span className="db-prog-level">· {levelName(r.level)}</span>
                 </span>
                 <span className="db-prog-change" style={{ color: r.change > 0 ? 'var(--green)' : r.change < 0 ? 'var(--red)' : 'var(--gray2)' }}>
                   {r.change == null ? '–' : `${r.change > 0 ? '+' : ''}${r.change} %`}
@@ -417,8 +418,8 @@ export default function Dashboard() {
                 </>
               ) : (
                 <div className="db-iq-label-block" style={{ textAlign: 'center', width: '100%', padding: '20px 0' }}>
-                  <div className="db-iq-label-text" style={{ marginBottom: '12px' }}>Play some games to unlock your Neuro Score</div>
-                  <Link to="/training" className="btn-fill" style={{ fontSize: '13px' }}>Start Training</Link>
+                  <div className="db-iq-label-text" style={{ marginBottom: '12px' }}>{L('Play some games to unlock your Neuro Score', 'Spiel ein paar Runden, um deinen Neuro Score zu sehen')}</div>
+                  <Link to="/training" className="btn-fill" style={{ fontSize: '13px' }}>{L('Start Training', 'Training starten')}</Link>
                 </div>
               )}
             </div>
@@ -437,7 +438,7 @@ export default function Dashboard() {
                 </div>
               ))}
               <div className="db-potential-summary">
-                {avgPotential}% of potential unlocked
+                {L(`${avgPotential}% of potential unlocked`, `${avgPotential} % des Potenzials erreicht`)}
               </div>
             </div>
           </div>
@@ -446,23 +447,23 @@ export default function Dashboard() {
           <div className="db-card db-row2-streak">
             <div className="db-card-title">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
-              Activity Streak
+              {L('Activity Streak', 'Trainings-Serie')}
             </div>
             <div className="db-streak-big-row">
               <span className="db-streak-big">{realStreak}</span>
-              <span className="db-streak-label">day streak</span>
+              <span className="db-streak-label">{L('day streak', 'Tage in Folge')}</span>
             </div>
             <div className="db-streak-cal">
               {streakDays.map((active, i) => (
                 <div
                   key={i}
                   className={`db-streak-dot${active ? ' db-streak-dot--active' : ''}`}
-                  title={`Day ${35 - i} ago`}
+                  title={L(`${35 - i} days ago`, `vor ${35 - i} Tagen`)}
                 />
               ))}
             </div>
             <div className="db-streak-total">
-              {realTotalEx} total exercises completed
+              {L(`${realTotalEx} exercises completed`, `${realTotalEx} Übungen absolviert`)}
             </div>
           </div>
 
@@ -470,11 +471,11 @@ export default function Dashboard() {
           <div className="db-card db-row2-checkin">
             <div className="db-card-title">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              Today's Condition
+              {L("Today's Condition", 'Heutige Verfassung')}
             </div>
             <div className="db-checkin-group">
               <div className="db-checkin-row">
-                <label className="db-checkin-lbl">Sleep quality</label>
+                <label className="db-checkin-lbl">{L('Sleep quality', 'Schlafqualität')}</label>
                 <span className="db-checkin-val">{sleep}</span>
               </div>
               <input
@@ -486,7 +487,7 @@ export default function Dashboard() {
             </div>
             <div className="db-checkin-group">
               <div className="db-checkin-row">
-                <label className="db-checkin-lbl">Stress level</label>
+                <label className="db-checkin-lbl">{L('Stress level', 'Stresslevel')}</label>
                 <span className="db-checkin-val">{stress}</span>
               </div>
               <input
@@ -509,19 +510,19 @@ export default function Dashboard() {
               <div>
                 <div className="db-card-title">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                  Performance Over Time
+                  {L('Performance Over Time', 'Leistung im Verlauf')}
                 </div>
-                <div className="db-chart-sub">Last 12 weeks — avg score index</div>
+                <div className="db-chart-sub">{L('Last 12 weeks, average score index', 'Letzte 12 Wochen, Durchschnittswert')}</div>
               </div>
               <div className="db-stamina-block">
-                <div className="db-stamina-label">Brain Stamina</div>
+                <div className="db-stamina-label">{L('Training Stamina', 'Trainings-Ausdauer')}</div>
                 <div className="db-stamina-bar-wrap">
                   <div className="db-stamina-bar-track">
                     <div className="db-stamina-bar-fill" style={{ width: `${Math.min(100, brainStamina)}%` }} />
                   </div>
                   <span className="db-stamina-pct">{Math.min(100, brainStamina)}%</span>
                 </div>
-                <div className="db-stamina-note">Focus drops after ~18 min</div>
+                <div className="db-stamina-note">{L('Based on how much and how regularly you train', 'Aus Umfang und Regelmäßigkeit deines Trainings')}</div>
               </div>
             </div>
             <div className="db-chart-wrap">
@@ -575,10 +576,10 @@ export default function Dashboard() {
           <div className="db-card">
             <div className="db-card-title">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-              Game High Scores
+              {L('Game High Scores', 'Rekorde pro Spiel')}
             </div>
             {playedScores.length === 0 ? (
-              <p className="db-scores-empty">Play some games to see your high scores here.</p>
+              <p className="db-scores-empty">{L('Play some games to see your high scores here.', 'Spiel ein paar Runden, dann siehst du hier deine Rekorde.')}</p>
             ) : (
               <div className="db-scores-list">
                 {playedScores.map(e => (
@@ -598,7 +599,7 @@ export default function Dashboard() {
           <div className="db-card">
             <div className="db-card-title">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
-              Peak Hours
+              {L('Peak Hours', 'Beste Tageszeiten')}
             </div>
             <div className="db-heatmap-grid">
               {realHeatmap.map((h) => {
@@ -623,10 +624,10 @@ export default function Dashboard() {
               })}
             </div>
             <div className="db-heatmap-legend">
-              <span><span className="db-legend-dot" style={{ background: 'rgba(239,68,68,0.45)' }} />Low</span>
-              <span><span className="db-legend-dot" style={{ background: 'rgba(245,158,11,0.45)' }} />Moderate</span>
-              <span><span className="db-legend-dot" style={{ background: 'rgba(37,99,235,0.55)' }}  />Good</span>
-              <span><span className="db-legend-dot" style={{ background: 'rgba(34,197,94,0.6)' }}   />Peak</span>
+              <span><span className="db-legend-dot" style={{ background: 'rgba(239,68,68,0.45)' }} />{L('Low', 'Niedrig')}</span>
+              <span><span className="db-legend-dot" style={{ background: 'rgba(245,158,11,0.45)' }} />{L('Moderate', 'Mittel')}</span>
+              <span><span className="db-legend-dot" style={{ background: 'rgba(37,99,235,0.55)' }}  />{L('Good', 'Gut')}</span>
+              <span><span className="db-legend-dot" style={{ background: 'rgba(34,197,94,0.6)' }}   />{L('Peak', 'Top')}</span>
             </div>
           </div>
 
@@ -691,17 +692,17 @@ export default function Dashboard() {
           <div className="db-card">
             <div className="db-card-title">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 7 7 7 7"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 17 7 17 7"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              World Rankings
+              {L('Leaderboard', 'Rangliste')}
             </div>
 
             {leaderboard.length === 0 ? (
               <p style={{ color: 'var(--gray3)', fontSize: '14px', padding: '24px 0', textAlign: 'center' }}>
-                No rankings yet — play some games to appear here.
+                {L('No rankings yet. Play some games to appear here.', 'Noch keine Rangliste. Spiel ein paar Runden, um hier aufzutauchen.')}
               </p>
             ) : (
               <>
                 <div className="db-lb-header">
-                  <span>#</span><span>Player</span><span>Points</span>
+                  <span>#</span><span>{L('Player', 'Spieler')}</span><span>{L('Points', 'Punkte')}</span>
                 </div>
                 {leaderboard.map((entry, i) => {
                   const isMe = user?.id === entry.user_id;
@@ -709,8 +710,8 @@ export default function Dashboard() {
                     <div key={entry.user_id} className={`db-lb-row ${isMe ? 'db-lb-you' : ''}`}>
                       <span className="db-lb-rank">{i + 1}</span>
                       <span className="db-lb-name">
-                        {entry.display_name || 'Anonymous'}
-                        {isMe && <span className="db-lb-you-tag">You</span>}
+                        {entry.display_name || L('Anonymous', 'Anonym')}
+                        {isMe && <span className="db-lb-you-tag">{L('You', 'Du')}</span>}
                         <RankBadge points={entry.total_points} size="small" />
                       </span>
                       <span className="db-lb-elo">{entry.total_points.toLocaleString()}</span>
@@ -721,8 +722,8 @@ export default function Dashboard() {
                   <div className="db-lb-row db-lb-you" style={{ borderTop: '1px solid var(--border)' }}>
                     <span className="db-lb-rank">{myRank.rank}</span>
                     <span className="db-lb-name">
-                      {myRank.display_name || 'Anonymous'}
-                      <span className="db-lb-you-tag">You</span>
+                      {myRank.display_name || L('Anonymous', 'Anonym')}
+                      <span className="db-lb-you-tag">{L('You', 'Du')}</span>
                       <RankBadge points={myRank.total_points} size="small" />
                     </span>
                     <span className="db-lb-elo">{myRank.total_points.toLocaleString()}</span>

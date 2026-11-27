@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, Feedback, GameEnd, HighScoreBanner } from './GameShell';
 import { R } from './utils';
+import { L } from '../i18n/lang';
+import { evalArith } from './arith';
 const GAME_ID = 'g24';
 
 function hasSol(nums) {
@@ -70,21 +72,21 @@ export default function Game24({ onBack, difficulty = 'medium' }) {
     expr = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
     const san = expr.replace(/[^0-9+\-*/().]/g, '');
     const digs = (san.match(/\d+/g) || []).map(Number);
-    if (digs.length !== nums.length) { setFb({ type: 'err', msg: `Use all ${nums.length} numbers exactly once!` }); return; }
+    if (digs.length !== nums.length) { setFb({ type: 'err', msg: L(`Use all ${nums.length} numbers exactly once!`, `Nutze alle ${nums.length} Zahlen genau einmal!`) }); return; }
     if ([...digs].sort((a, b) => a - b).join() !== [...nums].sort((a, b) => a - b).join()) {
-      setFb({ type: 'err', msg: 'Wrong numbers!' }); return;
+      setFb({ type: 'err', msg: L('Wrong numbers!', 'Falsche Zahlen!') }); return;
     }
     try {
-      const r = Function('"use strict";return(' + san + ')')(); // eslint-disable-line
+      const r = evalArith(san);
       if (Math.abs(r - 24) < 0.001) {
         setState(s => ({ ...s, sc: s.sc + 1 }));
-        setFb({ type: 'ok', msg: 'Got 24!' });
+        setFb({ type: 'ok', msg: L('Got 24!', '24 geschafft!') });
         setTimeout(nextRound, 1400);
       } else {
-        setFb({ type: 'err', msg: `= ${Math.round(r * 100) / 100}, not 24` });
+        setFb({ type: 'err', msg: L(`= ${Math.round(r * 100) / 100}, not 24`, `= ${Math.round(r * 100) / 100}, nicht 24`) });
       }
     } catch {
-      setFb({ type: 'err', msg: 'Invalid expression!' });
+      setFb({ type: 'err', msg: L('Invalid expression!', 'Ungültiger Ausdruck!') });
     }
   };
 
@@ -96,30 +98,30 @@ export default function Game24({ onBack, difficulty = 'medium' }) {
 
   const skip = () => {
     setState(s => ({ ...s, sk: s.sk + 1 }));
-    setFb({ type: 'warn', msg: 'Skipped' });
+    setFb({ type: 'warn', msg: L('Skipped', 'Übersprungen') });
     setTimeout(nextRound, 1000);
   };
 
   if (ended) {
-    return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.sc} total={MX} label={`${state.sc}/${MX} solved`} onReplay={() => { setState({ sc: 0, rn: 0, sk: 0 }); setEnded(false); }} onBack={onBack} />;
+    return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.sc} total={MX} label={L(`${state.sc}/${MX} solved`, `${state.sc}/${MX} gelöst`)} onReplay={() => { setState({ sc: 0, rn: 0, sk: 0 }); setEnded(false); }} onBack={onBack} />;
   }
 
   return (
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Solved', value: state.sc, color: 'var(--accent)' },
-        { label: 'Round', value: `${state.rn}/${MX}`, color: 'var(--orange)' },
-        { label: 'Skips', value: state.sk, color: 'var(--red)' },
+        { label: L('Solved', 'Gelöst'), value: state.sc, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${state.rn}/${MX}`, color: 'var(--orange)' },
+        { label: L('Skips', 'Übersprungen'), value: state.sk, color: 'var(--red)' },
       ]} />
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 16, lineHeight: 1.5 }}>
-        Use all {nums.length} numbers with +, −, ×, ÷ and brackets to make 24. Tap the numbers and signs.
+        {L(`Use all ${nums.length} numbers with +, −, ×, ÷ and brackets to make 24. Tap the numbers and signs.`, `Bilde mit allen ${nums.length} Zahlen und +, −, ×, ÷ sowie Klammern die 24. Tipp Zahlen und Zeichen an.`)}
       </p>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
         {nums.map((n, i) => (
           <button key={i} type="button" onClick={() => press(String(n))}
             disabled={used.has(i) || endsWithNumber}
-            aria-label={`Number ${n}`}
+            aria-label={`${L('Number', 'Zahl')} ${n}`}
             style={{
               width: 56, height: 56, background: 'var(--bg4)', border: '2px solid var(--gray5)',
               borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -144,12 +146,12 @@ export default function Game24({ onBack, difficulty = 'medium' }) {
         {KEYS.map(k => (
           <button key={k} type="button" className="g-opb" onClick={() => press(k)}>{k}</button>
         ))}
-        <button type="button" className="g-opb" onClick={backspace} aria-label="Delete">⌫</button>
+        <button type="button" className="g-opb" onClick={backspace} aria-label={L('Delete', 'Löschen')}>⌫</button>
       </div>
       <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'center' }}>
-        <button className="btn btn-primary" onClick={submit}>Check</button>
-        <button className="btn btn-ghost" onClick={() => { setInput(''); setFb(null); }}>Clear</button>
-        <button className="btn btn-ghost" onClick={skip}>Skip</button>
+        <button className="btn btn-primary" onClick={submit}>{L('Check', 'Prüfen')}</button>
+        <button className="btn btn-ghost" onClick={() => { setInput(''); setFb(null); }}>{L('Clear', 'Löschen')}</button>
+        <button className="btn btn-ghost" onClick={skip}>{L('Skip', 'Überspringen')}</button>
       </div>
       {fb && <Feedback type={fb.type} message={fb.msg} />}
     </div>

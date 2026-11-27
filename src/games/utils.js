@@ -1,3 +1,5 @@
+import { L } from '../i18n/lang';
+
 // ══════════════════════════════════════════════════════
 //                    SHARED UTILITIES
 // ══════════════════════════════════════════════════════
@@ -68,11 +70,11 @@ export const seqGens = [
     const d = R(2, 8), s = R(1, 20), q = [];
     for (let i = 0; i < 6; i++) q.push(s + d * i);
     return {
-      seq: q, rule: `+${d} per step`,
+      seq: q, rule: L(`+${d} per step`, `+${d} pro Schritt`),
       ex: () => {
         const df = [];
         for (let i = 1; i < q.length; i++) df.push(q[i] - q[i - 1]);
-        return { steps: [`Differences: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`, `Each number +${d}`], f: `a(n) = ${s} + ${d}n` };
+        return { steps: [L(`Differences: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`, `Differenzen: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`), L(`Each number +${d}`, `Jede Zahl +${d}`)], f: `a(n) = ${s} + ${d}n` };
       }
     };
   },
@@ -80,7 +82,7 @@ export const seqGens = [
   () => {
     const d = R(2, 6), s = R(30, 60), q = [];
     for (let i = 0; i < 6; i++) q.push(s - d * i);
-    return { seq: q, rule: `−${d}`, ex: () => ({ steps: [`Each number −${d}`], f: `a(n) = ${s} − ${d}n` }) };
+    return { seq: q, rule: `−${d}`, ex: () => ({ steps: [L(`Each number −${d}`, `Jede Zahl −${d}`)], f: `a(n) = ${s} − ${d}n` }) };
   },
   // 3. Multiply (×m)
   () => {
@@ -97,7 +99,7 @@ export const seqGens = [
     const o = R(1, 5), q = [];
     for (let i = 0; i < 6; i++) q.push((i + o) ** 2);
     return {
-      seq: q, rule: 'Perfect squares',
+      seq: q, rule: L('Perfect squares', 'Quadratzahlen'),
       ex: () => ({ steps: q.map((val, i) => `${i + o}² = <span class="hl">${val}</span>`), f: 'a(n) = n²' })
     };
   },
@@ -108,7 +110,7 @@ export const seqGens = [
     for (let i = 2; i < 6; i++) { const c = a + b; q.push(c); a = b; b = c; }
     return {
       seq: q, rule: 'Fibonacci',
-      ex: () => ({ steps: [`Start: ${q[0]}, ${q[1]}`, ...q.slice(2).map((val, i) => `${q[i]}+${q[i + 1]}=<span class="hl">${val}</span>`)], f: 'a(n) = a(n-1) + a(n-2)' })
+      ex: () => ({ steps: [L(`Start: ${q[0]}, ${q[1]}`, `Start: ${q[0]}, ${q[1]}`), ...q.slice(2).map((val, i) => `${q[i]}+${q[i + 1]}=<span class="hl">${val}</span>`)], f: 'a(n) = a(n-1) + a(n-2)' })
     };
   },
   // 6. Increasing differences
@@ -116,11 +118,11 @@ export const seqGens = [
     const s = R(1, 10), b = R(1, 3), q = [s];
     for (let i = 1; i < 6; i++) q.push(q[i - 1] + b + i);
     return {
-      seq: q, rule: 'Increasing diff.',
+      seq: q, rule: L('Increasing diff.', 'Wachsende Differenz'),
       ex: () => {
         const df = [];
         for (let i = 1; i < q.length; i++) df.push(q[i] - q[i - 1]);
-        return { steps: [`Diff: ${df.map(x => `<span class="hl">${x}</span>`).join(', ')}`], f: `+${b + 1}, +${b + 2}, +${b + 3}...` };
+        return { steps: [L(`Diff: ${df.map(x => `<span class="hl">${x}</span>`).join(', ')}`, `Differenz: ${df.map(x => `<span class="hl">${x}</span>`).join(', ')}`)], f: `+${b + 1}, +${b + 2}, +${b + 3}...` };
       }
     };
   },
@@ -129,8 +131,8 @@ export const seqGens = [
     const P = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
     const s = R(0, 6);
     return {
-      seq: P.slice(s, s + 6), rule: 'Primes',
-      ex: () => ({ steps: P.slice(s, s + 6).map(v => `<span class="hl">${v}</span> = prime`), f: 'Prime sequence' })
+      seq: P.slice(s, s + 6), rule: L('Primes', 'Primzahlen'),
+      ex: () => ({ steps: P.slice(s, s + 6).map(v => L(`<span class="hl">${v}</span> = prime`, `<span class="hl">${v}</span> = Primzahl`)), f: L('Prime sequence', 'Primzahlfolge') })
     };
   },
   // 8. ×2 + c
@@ -147,11 +149,11 @@ export const seqGens = [
     const a = R(3, 8), b = R(1, a - 1), s = R(5, 20), q = [s];
     for (let i = 1; i < 6; i++) q.push(q[i - 1] + (i % 2 === 1 ? a : -b));
     return {
-      seq: q, rule: `+${a}, −${b} alternating`,
+      seq: q, rule: L(`+${a}, −${b} alternating`, `+${a}, −${b} abwechselnd`),
       ex: () => {
         const df = [];
         for (let i = 1; i < q.length; i++) df.push(q[i] - q[i - 1]);
-        return { steps: [`Pattern: ${df.map(x => `<span class="hl">${x > 0 ? '+' : ''}${x}</span>`).join(', ')}`, `Alternating +${a} then −${b}`], f: `+${a}, −${b}, +${a}, −${b}...` };
+        return { steps: [L(`Pattern: ${df.map(x => `<span class="hl">${x > 0 ? '+' : ''}${x}</span>`).join(', ')}`, `Muster: ${df.map(x => `<span class="hl">${x > 0 ? '+' : ''}${x}</span>`).join(', ')}`), L(`Alternating +${a} then −${b}`, `Abwechselnd +${a}, dann −${b}`)], f: `+${a}, −${b}, +${a}, −${b}...` };
       }
     };
   },
@@ -167,7 +169,7 @@ export const seqGens = [
     // verify integer
     if (q.some(v => !Number.isInteger(v) || v > 5000)) return seqGens[0]();
     return {
-      seq: q, rule: `×${m}, ÷${d} alternating`,
+      seq: q, rule: L(`×${m}, ÷${d} alternating`, `×${m}, ÷${d} abwechselnd`),
       ex: () => {
         const steps = q.slice(1).map((val, i) => {
           const op = i % 2 === 0 ? `×${m}` : `÷${d}`;
@@ -182,7 +184,7 @@ export const seqGens = [
     const o = R(1, 4), q = [];
     for (let i = 0; i < 6; i++) q.push((i + o) ** 3);
     return {
-      seq: q, rule: 'Perfect cubes',
+      seq: q, rule: L('Perfect cubes', 'Kubikzahlen'),
       ex: () => ({ steps: q.map((val, i) => `${i + o}³ = <span class="hl">${val}</span>`), f: 'a(n) = n³' })
     };
   },
@@ -191,7 +193,7 @@ export const seqGens = [
     const o = R(1, 4), q = [];
     for (let i = 0; i < 6; i++) { const n = i + o; q.push(n * (n + 1) / 2); }
     return {
-      seq: q, rule: 'Triangular numbers',
+      seq: q, rule: L('Triangular numbers', 'Dreieckszahlen'),
       ex: () => ({ steps: q.map((val, i) => `T(${i + o}) = ${i + o}×${i + o + 1}/2 = <span class="hl">${val}</span>`), f: 'T(n) = n(n+1)/2' })
     };
   },
@@ -203,13 +205,13 @@ export const seqGens = [
       else q.push(s2 + d2 * ((i - 1) / 2));
     }
     return {
-      seq: q, rule: `Two interleaved series (+${d1} and +${d2})`,
+      seq: q, rule: L(`Two interleaved series (+${d1} and +${d2})`, `Zwei verschränkte Reihen (+${d1} und +${d2})`),
       ex: () => ({
         steps: [
-          `Odd positions: ${q.filter((_, i) => i % 2 === 0).map(v => `<span class="hl">${v}</span>`).join(', ')} (+${d1})`,
-          `Even positions: ${q.filter((_, i) => i % 2 === 1).map(v => `<span class="hl">${v}</span>`).join(', ')} (+${d2})`,
+          L(`Odd positions: ${q.filter((_, i) => i % 2 === 0).map(v => `<span class="hl">${v}</span>`).join(', ')} (+${d1})`, `Ungerade Stellen: ${q.filter((_, i) => i % 2 === 0).map(v => `<span class="hl">${v}</span>`).join(', ')} (+${d1})`),
+          L(`Even positions: ${q.filter((_, i) => i % 2 === 1).map(v => `<span class="hl">${v}</span>`).join(', ')} (+${d2})`, `Gerade Stellen: ${q.filter((_, i) => i % 2 === 1).map(v => `<span class="hl">${v}</span>`).join(', ')} (+${d2})`),
         ],
-        f: `Two sequences: ${s1}+${d1}n and ${s2}+${d2}n`
+        f: L(`Two sequences: ${s1}+${d1}n and ${s2}+${d2}n`, `Zwei Folgen: ${s1}+${d1}n und ${s2}+${d2}n`)
       })
     };
   },
@@ -218,11 +220,11 @@ export const seqGens = [
     const s = R(1, 10), base = R(6, 10), q = [s];
     for (let i = 1; i < 6; i++) q.push(q[i - 1] + Math.max(1, base - i));
     return {
-      seq: q, rule: 'Decreasing differences',
+      seq: q, rule: L('Decreasing differences', 'Kleiner werdende Differenzen'),
       ex: () => {
         const df = [];
         for (let i = 1; i < q.length; i++) df.push(q[i] - q[i - 1]);
-        return { steps: [`Diff: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`, 'Differences decrease by 1'], f: `+${base - 1}, +${base - 2}, +${base - 3}...` };
+        return { steps: [L(`Diff: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`, `Differenz: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`), L('Differences decrease by 1', 'Die Differenzen werden um 1 kleiner')], f: `+${base - 1}, +${base - 2}, +${base - 3}...` };
       }
     };
   },
@@ -242,17 +244,17 @@ export const seqGens = [
     let diff = d0;
     for (let i = 2; i < 6; i++) { diff += inc; q.push(q[i - 1] + diff); }
     return {
-      seq: q, rule: `Diff increases by ${inc}`,
+      seq: q, rule: L(`Diff increases by ${inc}`, `Differenz wächst um ${inc}`),
       ex: () => {
         const df = [], dd = [];
         for (let i = 1; i < q.length; i++) df.push(q[i] - q[i - 1]);
         for (let i = 1; i < df.length; i++) dd.push(df[i] - df[i - 1]);
         return {
           steps: [
-            `1st diff: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`,
-            `2nd diff: ${dd.map(x => `<span class="hl">+${x}</span>`).join(', ')} (constant ${inc})`,
+            L(`1st diff: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`, `1. Differenz: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`),
+            L(`2nd diff: ${dd.map(x => `<span class="hl">+${x}</span>`).join(', ')} (constant ${inc})`, `2. Differenz: ${dd.map(x => `<span class="hl">+${x}</span>`).join(', ')} (konstant ${inc})`),
           ],
-          f: `Differences: +${d0}, +${d0 + inc}, +${d0 + 2 * inc}...`
+          f: L(`Differences: +${d0}, +${d0 + inc}, +${d0 + 2 * inc}...`, `Differenzen: +${d0}, +${d0 + inc}, +${d0 + 2 * inc} …`)
         };
       }
     };
@@ -264,11 +266,11 @@ export const seqGens = [
     const s = R(1, 15), q = [s];
     for (let i = 1; i < 6; i++) q.push(q[i - 1] + (i % 2 === 1 ? a : b));
     return {
-      seq: q, rule: `+${a}, +${b} alternating`,
+      seq: q, rule: L(`+${a}, +${b} alternating`, `+${a}, +${b} abwechselnd`),
       ex: () => {
         const df = [];
         for (let i = 1; i < q.length; i++) df.push(q[i] - q[i - 1]);
-        return { steps: [`Differences: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`, `Alternating +${a} and +${b}`], f: `+${a}, +${b}, +${a}, +${b}...` };
+        return { steps: [L(`Differences: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`, `Differenzen: ${df.map(x => `<span class="hl">+${x}</span>`).join(', ')}`), L(`Alternating +${a} and +${b}`, `Abwechselnd +${a} und +${b}`)], f: `+${a}, +${b}, +${a}, +${b}...` };
       }
     };
   },
@@ -277,7 +279,7 @@ export const seqGens = [
     const base = R(2, 4), q = [];
     for (let i = 0; i < 6; i++) q.push(base ** i);
     return {
-      seq: q, rule: `Powers of ${base}`,
+      seq: q, rule: L(`Powers of ${base}`, `Potenzen von ${base}`),
       ex: () => ({ steps: q.map((val, i) => `${base}^${i} = <span class="hl">${val}</span>`), f: `a(n) = ${base}ⁿ` })
     };
   },
@@ -311,7 +313,7 @@ export const seqGens = [
     }
     if (q.some(v => v > 3000)) return seqGens[0]();
     return {
-      seq: q, rule: `+${d}, ×${m} alternating`,
+      seq: q, rule: L(`+${d}, ×${m} alternating`, `+${d}, ×${m} abwechselnd`),
       ex: () => {
         const steps = q.slice(1).map((val, i) => {
           const op = i % 2 === 0 ? `+${d}` : `×${m}`;
@@ -326,10 +328,10 @@ export const seqGens = [
     const o = R(2, 6), q = [];
     for (let i = 0; i < 6; i++) q.push(2 * (i + o) - 1);
     return {
-      seq: q, rule: 'Odd numbers',
+      seq: q, rule: L('Odd numbers', 'Ungerade Zahlen'),
       ex: () => ({
         steps: q.map((val, i) => `2×${i + o} − 1 = <span class="hl">${val}</span>`),
-        f: 'a(n) = 2n − 1 (consecutive odds)'
+        f: L('a(n) = 2n − 1 (consecutive odds)', 'a(n) = 2n − 1 (aufeinanderfolgende ungerade Zahlen)')
       })
     };
   },
@@ -342,10 +344,10 @@ export const seqGens = [
       q.push(sum);
     }
     return {
-      seq: q, rule: 'Sum of previous',
+      seq: q, rule: L('Sum of previous', 'Summe der vorherigen'),
       ex: () => ({
         steps: q.slice(2).map((val, i) => `${q.slice(0, i + 2).join('+')} = <span class="hl">${val}</span>`),
-        f: 'a(n) = sum of all previous terms'
+        f: L('a(n) = sum of all previous terms', 'a(n) = Summe aller vorherigen Glieder')
       })
     };
   },
@@ -357,7 +359,7 @@ export const seqGens = [
     }
     if (q.some(v => v > 3000 || v < 0)) return seqGens[0]();
     return {
-      seq: q, rule: `×2, −${c} alternating`,
+      seq: q, rule: L(`×2, −${c} alternating`, `×2, −${c} abwechselnd`),
       ex: () => {
         const steps = q.slice(1).map((val, i) => {
           const op = i % 2 === 0 ? '×2' : `−${c}`;
@@ -377,7 +379,7 @@ export const seqGens = [
     }
     if (q.some(v => !Number.isInteger(v) || v < 0 || v > 5000)) return seqGens[0]();
     return {
-      seq: q, rule: `÷2, +${c} alternating`,
+      seq: q, rule: L(`÷2, +${c} alternating`, `÷2, +${c} abwechselnd`),
       ex: () => {
         const steps = q.slice(1).map((val, i) => {
           const op = i % 2 === 0 ? '÷2' : `+${c}`;
@@ -423,7 +425,7 @@ export const seqGens = [
     }
     if (q.some(v => v > 5000 || v < 0)) return seqGens[0]();
     return {
-      seq: q, rule: `+${add}, ×${mul} alternating`,
+      seq: q, rule: L(`+${add}, ×${mul} alternating`, `+${add}, ×${mul} abwechselnd`),
       ex: () => ({
         steps: q.slice(1).map((val, i) => {
           const op = i % 2 === 0 ? `+${add}` : `×${mul}`;
@@ -450,15 +452,15 @@ export const seqGens = [
     const a = R(1, 3), b = R(2, 5), c = R(1, 3), q = [];
     for (let i = 0; i < 6; i++) q.push(a * i * i + b * i + c);
     return {
-      seq: q, rule: `Quadratic: ${a}n² + ${b}n + ${c}`,
+      seq: q, rule: L(`Quadratic: ${a}n² + ${b}n + ${c}`, `Quadratisch: ${a}n² + ${b}n + ${c}`),
       ex: () => {
         const df = [], dd = [];
         for (let i = 1; i < q.length; i++) df.push(q[i] - q[i - 1]);
         for (let i = 1; i < df.length; i++) dd.push(df[i] - df[i - 1]);
         return {
           steps: [
-            `1st diff: ${df.map(x => `<span class="hl">${x}</span>`).join(', ')}`,
-            `2nd diff: ${dd.map(x => `<span class="hl">${x}</span>`).join(', ')} (constant = ${2 * a})`,
+            L(`1st diff: ${df.map(x => `<span class="hl">${x}</span>`).join(', ')}`, `1. Differenz: ${df.map(x => `<span class="hl">${x}</span>`).join(', ')}`),
+            L(`2nd diff: ${dd.map(x => `<span class="hl">${x}</span>`).join(', ')} (constant = ${2 * a})`, `2. Differenz: ${dd.map(x => `<span class="hl">${x}</span>`).join(', ')} (konstant = ${2 * a})`),
           ],
           f: `a(n) = ${a}n² + ${b}n + ${c}`
         };
@@ -481,7 +483,7 @@ export const seqGens = [
     }
     if (q2.some(v => v > 10000)) return seqGens[0]();
     return {
-      seq: q2, rule: 'Factorials',
+      seq: q2, rule: L('Factorials', 'Fakultäten'),
       ex: () => ({
         steps: q2.map((val, i) => `${i + o}! = <span class="hl">${val}</span>`),
         f: 'a(n) = n!'
@@ -496,7 +498,7 @@ export const seqGens = [
     }
     if (q.some(v => v > 5000)) return seqGens[0]();
     return {
-      seq: q, rule: `×${m}, +increasing`,
+      seq: q, rule: L(`×${m}, +increasing`, `×${m}, + wachsend`),
       ex: () => ({
         steps: q.slice(1).map((val, i) => {
           const op = i % 2 === 0 ? `×${m}` : `+${i + 1}`;
@@ -517,7 +519,7 @@ export const seqGens = [
     }
     if (q.some(v => v > 5000 || v < 0)) return seqGens[0]();
     return {
-      seq: q, rule: `+${a}, ×${b}, −${c} repeating`,
+      seq: q, rule: L(`+${a}, ×${b}, −${c} repeating`, `+${a}, ×${b}, −${c} wiederholt`),
       ex: () => ({
         steps: q.slice(1).map((val, i) => {
           const ops = [`+${a}`, `×${b}`, `−${c}`];
@@ -538,7 +540,7 @@ export const seqGens = [
     }
     if (q.some(v => v > 5000)) return seqGens[0]();
     return {
-      seq: q, rule: 'n + √n chain',
+      seq: q, rule: L('n + √n chain', 'Kette n + √n'),
       ex: () => ({
         steps: q.slice(1).map((val, i) => `${q[i]} + √${q[i]} ≈ ${q[i]} + ${Math.round(Math.sqrt(q[i]))} = <span class="hl">${val}</span>`),
         f: 'a(n) = a(n-1) + √a(n-1)'
@@ -553,13 +555,13 @@ export const seqGens = [
     const q = [s1[0], s2[0], s1[1], s2[1], s1[2], s2[2]];
     if (q.some(v => v > 5000)) return seqGens[4]();
     return {
-      seq: q, rule: 'Two interleaved Fibonacci series',
+      seq: q, rule: L('Two interleaved Fibonacci series', 'Zwei verschränkte Fibonacci-Reihen'),
       ex: () => ({
         steps: [
-          `Odd positions: ${[q[0],q[2],q[4]].map(v=>`<span class="hl">${v}</span>`).join(', ')} (Fib from ${a1},${b1})`,
-          `Even positions: ${[q[1],q[3],q[5]].map(v=>`<span class="hl">${v}</span>`).join(', ')} (Fib from ${a2},${b2})`,
+          L(`Odd positions: ${[q[0],q[2],q[4]].map(v=>`<span class="hl">${v}</span>`).join(', ')} (Fib from ${a1},${b1})`, `Ungerade Stellen: ${[q[0],q[2],q[4]].map(v=>`<span class="hl">${v}</span>`).join(', ')} (Fib ab ${a1},${b1})`),
+          L(`Even positions: ${[q[1],q[3],q[5]].map(v=>`<span class="hl">${v}</span>`).join(', ')} (Fib from ${a2},${b2})`, `Gerade Stellen: ${[q[1],q[3],q[5]].map(v=>`<span class="hl">${v}</span>`).join(', ')} (Fib ab ${a2},${b2})`),
         ],
-        f: 'Two interleaved Fibonacci sequences'
+        f: L('Two interleaved Fibonacci sequences', 'Zwei verschränkte Fibonacci-Folgen')
       })
     };
   },
@@ -599,7 +601,7 @@ export const seqGens = [
     }
     if (q.some(v => v > 5000 || v < 0 || !Number.isInteger(v))) return seqGens[0]();
     return {
-      seq: q, rule: `×${a}, +${c}, ÷${b} cycle`,
+      seq: q, rule: L(`×${a}, +${c}, ÷${b} cycle`, `×${a}, +${c}, ÷${b} im Wechsel`),
       ex: () => ({
         steps: q.slice(1).map((val, i) => {
           const ops = [`×${a}`, `+${c}`, `÷${b}`];
@@ -615,7 +617,7 @@ export const seqGens = [
     for (let i = 2; i < 6; i++) q.push(q[i-2] * q[i-1]);
     if (q.some(v => v > 9000)) return seqGens[3]();
     return {
-      seq: q, rule: 'Product of prev two',
+      seq: q, rule: L('Product of prev two', 'Produkt der zwei vorherigen'),
       ex: () => ({
         steps: q.slice(2).map((val, i) => `${q[i]} × ${q[i+1]} = <span class="hl">${val}</span>`),
         f: 'a(n) = a(n-1) × a(n-2)'
@@ -629,7 +631,7 @@ export const seqGens = [
     for (let i = 0; i < 6; i++) { prod *= (i + o); q.push(prod); }
     if (q.some(v => v > 10000)) return seqGens[0]();
     return {
-      seq: q, rule: `Cumulative product from ${o}`,
+      seq: q, rule: L(`Cumulative product from ${o}`, `Fortlaufendes Produkt ab ${o}`),
       ex: () => ({
         steps: q.map((val, i) => {
           const factors = Array.from({length: i+1}, (_,j) => j+o).join(' × ');
@@ -655,7 +657,7 @@ export const seqGens = [
       if (ok && q.length === 7) {
         const seq = q.slice(0, 6);
         return {
-          seq, rule: `+${a}, ×${b}, ÷${c} cycle`,
+          seq, rule: L(`+${a}, ×${b}, ÷${c} cycle`, `+${a}, ×${b}, ÷${c} im Wechsel`),
           ex: () => ({
             steps: seq.slice(1).map((val, i) => {
               const ops = [`+${a}`, `×${b}`, `÷${c}`];
@@ -684,13 +686,13 @@ export const seqGens = [
       if (ok && q.length === 7) {
         const seq = q.slice(0, 6);
         return {
-          seq, rule: `×${a}, +${b}, ÷${c}, −${d} cycle`,
+          seq, rule: L(`×${a}, +${b}, ÷${c}, −${d} cycle`, `×${a}, +${b}, ÷${c}, −${d} im Wechsel`),
           ex: () => ({
             steps: seq.slice(1).map((val, i) => {
               const ops = [`×${a}`, `+${b}`, `÷${c}`, `−${d}`];
               return `${seq[i]} ${ops[i % 4]} = <span class="hl">${val}</span>`;
             }),
-            f: `×${a}, +${b}, ÷${c}, −${d}, repeating`
+            f: L(`×${a}, +${b}, ÷${c}, −${d}, repeating`, `×${a}, +${b}, ÷${c}, −${d}, wiederholt`)
           })
         };
       }
@@ -717,7 +719,7 @@ export const seqGens = [
           const op = i % 2 === 0 ? `×${factor}` : `÷${factor}`;
           return `${q[i]} ${op} = <span class="hl">${val}</span>`;
         }),
-        f: 'Multiply/divide by increasing n: ×2, ÷3, ×4, ÷5...'
+        f: L('Multiply/divide by increasing n: ×2, ÷3, ×4, ÷5...', 'Abwechselnd mal und durch wachsendes n: ×2, ÷3, ×4, ÷5 …')
       })
     };
   },
@@ -732,7 +734,7 @@ export const seqGens = [
       seq: q.slice(0, 6), rule: '÷2, ÷3, ÷4, ÷5, ÷6',
       ex: () => ({
         steps: q.slice(1, 6).map((val, i) => `${q[i]} ÷ ${i + 2} = <span class="hl">${val}</span>`),
-        f: 'Divide by 2, then 3, then 4, then 5...'
+        f: L('Divide by 2, then 3, then 4, then 5...', 'Durch 2, dann 3, dann 4, dann 5 …')
       })
     };
   },
@@ -746,14 +748,14 @@ export const seqGens = [
     }
     if (q.some(v => v > 8000)) return seqGens[20]();
     return {
-      seq: q, rule: '+1, ×2, +2, ×3, +3... (increasing)',
+      seq: q, rule: L('+1, ×2, +2, ×3, +3... (increasing)', '+1, ×2, +2, ×3, +3 … (wachsend)'),
       ex: () => ({
         steps: q.slice(1).map((val, i) => {
           const n = Math.ceil((i + 1) / 2);
           const op = i % 2 === 0 ? `+${n}` : `×${n + 1}`;
           return `${q[i]} ${op} = <span class="hl">${val}</span>`;
         }),
-        f: '+1, ×2, +2, ×3, +3, ×4... (operands increase each step)'
+        f: L('+1, ×2, +2, ×3, +3, ×4... (operands increase each step)', '+1, ×2, +2, ×3, +3, ×4 … (die Zahlen wachsen jeden Schritt)')
       })
     };
   },
@@ -784,7 +786,7 @@ export const seqGens = [
               const ops = [`+${add}`, `×${m}`, `÷${n}`];
               return `${q[i]} ${ops[step]} = <span class="hl">${val}</span>`;
             }),
-            f: `+${a0},×${m},÷${n}, +${a0 + 1},×${m},÷${n} (add grows each cycle)`
+            f: L(`+${a0},×${m},÷${n}, +${a0 + 1},×${m},÷${n} (add grows each cycle)`, `+${a0},×${m},÷${n}, +${a0 + 1},×${m},÷${n} (der Summand wächst jede Runde)`)
           })
         };
       }
@@ -801,7 +803,7 @@ export const seqGens = [
       q.push(q[4] + a1 + 1); // next add grows
       if (q.some(v => !Number.isInteger(v) || v <= 0 || v > 8000)) continue;
       return {
-        seq: q, rule: `+${a1},×${b1},+${a2},×${b2} alternating`,
+        seq: q, rule: L(`+${a1},×${b1},+${a2},×${b2} alternating`, `+${a1},×${b1},+${a2},×${b2} abwechselnd`),
         ex: () => ({
           steps: q.slice(1).map((val, i) => {
             const ops = [`+${a1}`, `×${b1}`, `+${a2}`, `×${b2}`, `+${a1 + 1}`];
@@ -820,10 +822,10 @@ export const seqGens = [
     const q = [R(10, 60)];
     while (q.length < 6) q.push(q[q.length - 1] + digitSum(q[q.length - 1]));
     return {
-      seq: q, rule: 'Add the digit sum of the number',
+      seq: q, rule: L('Add the digit sum of the number', 'Addiere die Quersumme der Zahl'),
       ex: () => ({
         steps: q.slice(1).map((v, i) => `${q[i]} + (${String(q[i]).split('').join(' + ')}) = ${hl(v)}`),
-        f: 'a(n+1) = a(n) + digit sum of a(n)'
+        f: L('a(n+1) = a(n) + digit sum of a(n)', 'a(n+1) = a(n) + Quersumme von a(n)')
       })
     };
   },
@@ -835,10 +837,10 @@ export const seqGens = [
       while (q.length < 6) q.push(q[q.length - 1] + reverseNum(q[q.length - 1]));
     } while (q.slice(0, 5).some(v => v % 10 === 0)); // no trailing zeros — reversing them is ambiguous
     return {
-      seq: q, rule: 'Add the number read backwards',
+      seq: q, rule: L('Add the number read backwards', 'Addiere die rückwärts gelesene Zahl'),
       ex: () => ({
         steps: q.slice(1).map((v, i) => `${q[i]} + ${reverseNum(q[i])} = ${hl(v)}`),
-        f: 'a(n+1) = a(n) + reverse(a(n))'
+        f: L('a(n+1) = a(n) + reverse(a(n))', 'a(n+1) = a(n) + rückwärts(a(n))')
       })
     };
   },
@@ -848,10 +850,10 @@ export const seqGens = [
     const q = [start];
     while (q.length < (start < 10 ? 6 : 5)) q.push(lookSay(q[q.length - 1]));
     return {
-      seq: q, rule: 'Look and say: describe the previous number ("one 1" → 11, "two 1s" → 21)',
+      seq: q, rule: L('Look and say: describe the previous number ("one 1" → 11, "two 1s" → 21)', 'Sag, was du siehst: beschreibe die vorige Zahl („eine 1“ → 11, „zwei 1en“ → 21)'),
       ex: () => ({
         steps: q.slice(1).map((v, i) => `${q[i]}: ${digitRuns(q[i]).map(run => `${run.length}× ${run[0]}`).join(', ')} → ${hl(v)}`),
-        f: 'Read each group of equal digits aloud: count, then digit'
+        f: L('Read each group of equal digits aloud: count, then digit', 'Lies jede Gruppe gleicher Ziffern vor: erst die Anzahl, dann die Ziffer')
       })
     };
   },
@@ -866,29 +868,29 @@ export const seqGens = [
       d = left ? [...d.slice(1), d[0]] : [d[d.length - 1], ...d.slice(0, -1)];
     }
     return {
-      seq: q, rule: left ? 'The first digit moves to the end' : 'The last digit moves to the front',
+      seq: q, rule: left ? L('The first digit moves to the end', 'Die erste Ziffer wandert ans Ende') : L('The last digit moves to the front', 'Die letzte Ziffer wandert nach vorn'),
       ex: () => ({
         steps: q.slice(1).map((v, i) => `${q[i]} → ${hl(v)}`),
-        f: left ? 'Rotate digits left by one' : 'Rotate digits right by one'
+        f: left ? L('Rotate digits left by one', 'Ziffern eine Stelle nach links rotieren') : L('Rotate digits right by one', 'Ziffern eine Stelle nach rechts rotieren')
       })
     };
   },
   // 52. Growing concatenation of a hidden base sequence: 1, 14, 149, 14916 …
   () => {
     const b = pick([
-      { name: 'squares', seq: [1, 4, 9, 16, 25] },
-      { name: 'odd numbers', seq: [1, 3, 5, 7, 9] },
-      { name: 'primes', seq: [2, 3, 5, 7, 11] },
-      { name: 'triangular numbers', seq: [1, 3, 6, 10, 15] },
-      { name: 'powers of 2', seq: [1, 2, 4, 8, 16] },
-      { name: 'multiples of 3', seq: [3, 6, 9, 12, 15] },
+      { name: L('squares', 'Quadratzahlen'), seq: [1, 4, 9, 16, 25] },
+      { name: L('odd numbers', 'ungeraden Zahlen'), seq: [1, 3, 5, 7, 9] },
+      { name: L('primes', 'Primzahlen'), seq: [2, 3, 5, 7, 11] },
+      { name: L('triangular numbers', 'Dreieckszahlen'), seq: [1, 3, 6, 10, 15] },
+      { name: L('powers of 2', 'Zweierpotenzen'), seq: [1, 2, 4, 8, 16] },
+      { name: L('multiples of 3', 'Vielfachen von 3'), seq: [3, 6, 9, 12, 15] },
     ]);
     const q = b.seq.map((_, i) => Number(b.seq.slice(0, i + 1).join('')));
     return {
-      seq: q, rule: `Write the ${b.name} one after another`,
+      seq: q, rule: L(`Write the ${b.name} one after another`, `Schreib die ${b.name} hintereinander`),
       ex: () => ({
         steps: q.slice(1).map((v, i) => `${q[i]} ⧺ ${b.seq[i + 1]} = ${hl(v)}`),
-        f: `${b.seq.join(', ')} … glued together`
+        f: L(`${b.seq.join(', ')} … glued together`, `${b.seq.join(', ')} … aneinandergehängt`)
       })
     };
   },
@@ -897,10 +899,10 @@ export const seqGens = [
     const q = [R(11, 49)];
     while (q.length < 6) q.push(q[q.length - 1] + digitProduct(q[q.length - 1]));
     return {
-      seq: q, rule: 'Add the product of the digits (zeros are skipped)',
+      seq: q, rule: L('Add the product of the digits (zeros are skipped)', 'Addiere das Produkt der Ziffern (Nullen zählen nicht)'),
       ex: () => ({
         steps: q.slice(1).map((v, i) => `${q[i]} + (${String(q[i]).split('').filter(c => c !== '0').join(' × ')}) = ${hl(v)}`),
-        f: 'a(n+1) = a(n) + product of the digits of a(n)'
+        f: L('a(n+1) = a(n) + product of the digits of a(n)', 'a(n+1) = a(n) + Produkt der Ziffern von a(n)')
       })
     };
   },
@@ -911,8 +913,8 @@ export const seqGens = [
     const k = R(0, 3), diffs = PRIMES.slice(k, k + 5);
     const q = fromDiffs(R(1, 30), diffs);
     return {
-      seq: q, rule: `The differences are primes: ${diffs.join(', ')}`,
-      ex: () => ({ steps: diffSteps(q, diffs), f: 'Differences: consecutive prime numbers' })
+      seq: q, rule: L(`The differences are primes: ${diffs.join(', ')}`, `Die Differenzen sind Primzahlen: ${diffs.join(', ')}`),
+      ex: () => ({ steps: diffSteps(q, diffs), f: L('Differences: consecutive prime numbers', 'Differenzen: aufeinanderfolgende Primzahlen') })
     };
   },
   // 55. Differences are squares
@@ -920,8 +922,8 @@ export const seqGens = [
     const k = R(1, 4), diffs = [0, 1, 2, 3, 4].map(i => (k + i) ** 2);
     const q = fromDiffs(R(1, 20), diffs);
     return {
-      seq: q, rule: `The differences are squares: ${diffs.join(', ')}`,
-      ex: () => ({ steps: diffSteps(q, diffs), f: `Differences: ${k}², ${k + 1}², ${k + 2}² …` })
+      seq: q, rule: L(`The differences are squares: ${diffs.join(', ')}`, `Die Differenzen sind Quadratzahlen: ${diffs.join(', ')}`),
+      ex: () => ({ steps: diffSteps(q, diffs), f: L(`Differences: ${k}², ${k + 1}², ${k + 2}² …`, `Differenzen: ${k}², ${k + 1}², ${k + 2}² …`) })
     };
   },
   // 56. Differences are Fibonacci numbers
@@ -929,8 +931,8 @@ export const seqGens = [
     const k = R(0, 3), diffs = FIB.slice(k, k + 5);
     const q = fromDiffs(R(1, 25), diffs);
     return {
-      seq: q, rule: `The differences are Fibonacci numbers: ${diffs.join(', ')}`,
-      ex: () => ({ steps: diffSteps(q, diffs), f: 'Differences: each difference = sum of the two before' })
+      seq: q, rule: L(`The differences are Fibonacci numbers: ${diffs.join(', ')}`, `Die Differenzen sind Fibonacci-Zahlen: ${diffs.join(', ')}`),
+      ex: () => ({ steps: diffSteps(q, diffs), f: L('Differences: each difference = sum of the two before', 'Differenzen: jede Differenz = Summe der zwei davor') })
     };
   },
   // 57. Differences are factorials: +1, +2, +6, +24, +120
@@ -938,8 +940,8 @@ export const seqGens = [
     const diffs = [1, 2, 6, 24, 120];
     const q = fromDiffs(R(1, 20), diffs);
     return {
-      seq: q, rule: 'The differences are factorials: 1!, 2!, 3!, 4!, 5!',
-      ex: () => ({ steps: diffSteps(q, diffs), f: 'Differences: 1, 2, 6, 24, 120 (n!)' })
+      seq: q, rule: L('The differences are factorials: 1!, 2!, 3!, 4!, 5!', 'Die Differenzen sind Fakultäten: 1!, 2!, 3!, 4!, 5!'),
+      ex: () => ({ steps: diffSteps(q, diffs), f: L('Differences: 1, 2, 6, 24, 120 (n!)', 'Differenzen: 1, 2, 6, 24, 120 (n!)') })
     };
   },
   // 58. Tribonacci: each term = sum of the three before
@@ -947,7 +949,7 @@ export const seqGens = [
     const q = [R(1, 4), R(1, 4), R(1, 5)];
     while (q.length < 7) q.push(q[q.length - 1] + q[q.length - 2] + q[q.length - 3]);
     return {
-      seq: q, rule: 'Each number is the sum of the three before it',
+      seq: q, rule: L('Each number is the sum of the three before it', 'Jede Zahl ist die Summe der drei davor'),
       ex: () => ({
         steps: q.slice(3).map((v, i) => `${q[i]} + ${q[i + 1]} + ${q[i + 2]} = ${hl(v)}`),
         f: 'a(n) = a(n−1) + a(n−2) + a(n−3)'
@@ -960,14 +962,14 @@ export const seqGens = [
     const A = [a, a + d, a + 2 * d], B = [b, 2 * b, 4 * b], C = [c, c - e, c - 2 * e];
     const q = [0, 1, 2].flatMap(i => [A[i], B[i], C[i]]);
     return {
-      seq: q, rule: `Three sequences take turns: +${d}, ×2 and −${e}`,
+      seq: q, rule: L(`Three sequences take turns: +${d}, ×2 and −${e}`, `Drei Folgen wechseln sich ab: +${d}, ×2 und −${e}`),
       ex: () => ({
         steps: [
           `1st, 4th, 7th: ${A.join(' → ')} (${hl(`+${d}`)})`,
           `2nd, 5th, 8th: ${B.join(' → ')} (${hl('×2')})`,
           `3rd, 6th, 9th: ${C.join(' → ')} (${hl(`−${e}`)})`,
         ],
-        f: 'Split the sequence into every third number'
+        f: L('Split the sequence into every third number', 'Teil die Reihe in jede dritte Zahl auf')
       })
     };
   },
@@ -976,7 +978,7 @@ export const seqGens = [
     const k = R(0, 2);
     const q = [0, 1, 2, 3, 4, 5].map(i => PRIMES[k + i] * PRIMES[k + i + 1]);
     return {
-      seq: q, rule: 'Products of neighbouring primes',
+      seq: q, rule: L('Products of neighbouring primes', 'Produkte benachbarter Primzahlen'),
       ex: () => ({
         steps: q.map((v, i) => `${PRIMES[k + i]} × ${PRIMES[k + i + 1]} = ${hl(v)}`),
         f: 'a(n) = pₙ × pₙ₊₁'
@@ -989,7 +991,7 @@ export const seqGens = [
     const q = PRIMES.slice(0, 6).map(p => p * p + off);
     const sign = off > 0 ? `+ ${off}` : `− ${-off}`;
     return {
-      seq: q, rule: `Squares of the primes ${sign}`,
+      seq: q, rule: L(`Squares of the primes ${sign}`, `Quadrate der Primzahlen ${sign}`),
       ex: () => ({
         steps: q.map((v, i) => `${PRIMES[i]}² ${sign} = ${hl(v)}`),
         f: `a(n) = pₙ² ${sign}`
@@ -1002,8 +1004,8 @@ export const seqGens = [
     const diffs = [a, b, 2 * a, 2 * b, 3 * a, 3 * b];
     const q = fromDiffs(R(1, 15), diffs);
     return {
-      seq: q, rule: `Differences alternate: +${a}, +${2 * a}, +${3 * a} and +${b}, +${2 * b}, +${3 * b}`,
-      ex: () => ({ steps: diffSteps(q, diffs), f: `Odd steps: +${a}·n, even steps: +${b}·n` })
+      seq: q, rule: L(`Differences alternate: +${a}, +${2 * a}, +${3 * a} and +${b}, +${2 * b}, +${3 * b}`, `Die Differenzen wechseln sich ab: +${a}, +${2 * a}, +${3 * a} und +${b}, +${2 * b}, +${3 * b}`),
+      ex: () => ({ steps: diffSteps(q, diffs), f: L(`Odd steps: +${a}·n, even steps: +${b}·n`, `Ungerade Schritte: +${a}·n, gerade Schritte: +${b}·n`) })
     };
   },
   // 63. Squares, alternately plus and minus k
@@ -1011,10 +1013,10 @@ export const seqGens = [
     const o = R(2, 5), k = R(1, 3);
     const q = [0, 1, 2, 3, 4, 5].map(i => (o + i) ** 2 + (i % 2 === 0 ? -k : k));
     return {
-      seq: q, rule: `Squares, alternately −${k} and +${k}`,
+      seq: q, rule: L(`Squares, alternately −${k} and +${k}`, `Quadratzahlen, abwechselnd −${k} und +${k}`),
       ex: () => ({
         steps: q.map((v, i) => `${o + i}² ${i % 2 === 0 ? '−' : '+'} ${k} = ${hl(v)}`),
-        f: `a(n) = n² ± ${k}, sign alternates`
+        f: L(`a(n) = n² ± ${k}, sign alternates`, `a(n) = n² ± ${k}, Vorzeichen wechselt`)
       })
     };
   },
@@ -1059,7 +1061,7 @@ export function getSeqGens(difficulty = 'medium') {
 
 // ── Series-type metadata ──
 // Maps each generator to a type matching the seriesType selector in Training.jsx.
-// Types: 'mixed' | 'fibonacci' | 'exponential' | 'primes' | 'alternating' | 'sqrt-exp' | 'digits' | 'hidden'
+// Types: 'mixed' | 'fibonacci' | 'exponential' | L('primes', 'Primzahlen') | 'alternating' | 'sqrt-exp' | 'digits' | 'hidden'
 const seqGensMeta = [
   { fn: seqGens[0],  type: 'mixed' },        // 0.  +d
   { fn: seqGens[1],  type: 'mixed' },        // 1.  −d
@@ -1067,7 +1069,7 @@ const seqGensMeta = [
   { fn: seqGens[3],  type: 'sqrt-exp' },     // 3.  Perfect squares
   { fn: seqGens[4],  type: 'fibonacci' },    // 4.  Fibonacci-style
   { fn: seqGens[5],  type: 'mixed' },        // 5.  Increasing differences
-  { fn: seqGens[6],  type: 'primes' },       // 6.  Primes
+  { fn: seqGens[6],  type: L('primes', 'Primzahlen') },       // 6.  Primes
   { fn: seqGens[7],  type: 'mixed' },        // 7.  ×2+c
   { fn: seqGens[8],  type: 'alternating' },  // 8.  Alternating +a / −b
   { fn: seqGens[9],  type: 'alternating' },  // 9.  Alternating ×m / ÷d
@@ -1131,7 +1133,7 @@ const seqGensMeta = [
  * Falls back to the full seqGens array when type is 'mixed' or unrecognised,
  * so that the difficulty filter in getSeqGens() always has something to work with.
  *
- * @param {string} type - One of 'mixed' | 'fibonacci' | 'exponential' | 'primes' | 'alternating' | 'sqrt-exp' | 'digits' | 'hidden'
+ * @param {string} type - One of 'mixed' | 'fibonacci' | 'exponential' | L('primes', 'Primzahlen') | 'alternating' | 'sqrt-exp' | 'digits' | 'hidden'
  * @returns {Function[]}
  */
 export function getSeqGensByType(type) {
@@ -1149,35 +1151,35 @@ export const oooGens = [
     const oi = R(0, 4);
     n[oi] += R(1, 4) * (rnd() > 0.5 ? 1 : -1);
     if (n[oi] === s + d * oi) n[oi]++;
-    return { nums: n, oi, rule: `Series +${d} — <b>${n[oi]}</b> doesn't fit` };
+    return { nums: n, oi, rule: L(`Series +${d} — <b>${n[oi]}</b> doesn't fit`, `Reihe +${d}, <b>${n[oi]}</b> passt nicht`) };
   },
   () => {
     const n = [];
     for (let i = 0; i < 6; i++) n.push(R(1, 25) * 2);
     const oi = R(0, 5);
     n[oi] = R(1, 25) * 2 + 1;
-    return { nums: n, oi, rule: `All even — <b>${n[oi]}</b> is odd` };
+    return { nums: n, oi, rule: L(`All even — <b>${n[oi]}</b> is odd`, `Alle gerade, nur <b>${n[oi]}</b> ist ungerade`) };
   },
   () => {
     const n = [];
     for (let i = 0; i < 6; i++) n.push(R(0, 24) * 2 + 1);
     const oi = R(0, 5);
     n[oi] = R(1, 25) * 2;
-    return { nums: n, oi, rule: `All odd — <b>${n[oi]}</b> is even` };
+    return { nums: n, oi, rule: L(`All odd — <b>${n[oi]}</b> is even`, `Alle ungerade, nur <b>${n[oi]}</b> ist gerade`) };
   },
   () => {
     const P = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
     const n = shuf(P).slice(0, 5);
     const oi = R(0, 4);
     n[oi] = pick([4, 6, 8, 9, 10, 12, 14, 15]);
-    return { nums: n, oi, rule: `Primes — <b>${n[oi]}</b> is not prime` };
+    return { nums: n, oi, rule: L(`Primes — <b>${n[oi]}</b> is not prime`, `Primzahlen, nur <b>${n[oi]}</b> ist keine`) };
   },
   () => {
     const b = R(3, 7), n = [];
     for (let i = 1; i <= 5; i++) n.push(b * i);
     const oi = R(0, 4);
     n[oi] += R(1, b - 1);
-    return { nums: n, oi, rule: `Multiples of ${b} — <b>${n[oi]}</b> is not` };
+    return { nums: n, oi, rule: L(`Multiples of ${b} — <b>${n[oi]}</b> is not`, `Vielfache von ${b}, nur <b>${n[oi]}</b> nicht`) };
   },
 ];
 
@@ -1189,7 +1191,7 @@ export const matGens = [
       const a = R(1, t - 3), b = R(1, t - a - 2), c = t - a - b;
       g.push([a, b, c]);
     }
-    return { g, rule: `Each row = <b>${t}</b>` };
+    return { g, rule: L(`Each row = <b>${t}</b>`, `Jede Zeile = <b>${t}</b>`) };
   },
   () => {
     const t = R(12, 30), g = [[], [], []];
@@ -1197,7 +1199,7 @@ export const matGens = [
       const a = R(1, t - 3), b = R(1, t - a - 2), d = t - a - b;
       g[0][c] = a; g[1][c] = b; g[2][c] = d;
     }
-    return { g, rule: `Each column = <b>${t}</b>` };
+    return { g, rule: L(`Each column = <b>${t}</b>`, `Jede Spalte = <b>${t}</b>`) };
   },
   () => {
     const g = [];
@@ -1205,7 +1207,7 @@ export const matGens = [
       const s = R(1, 10), d = R(2, 6);
       g.push([s, s + d, s + 2 * d]);
     }
-    return { g, rule: 'Arithmetic series per row' };
+    return { g, rule: L('Arithmetic series per row', 'Arithmetische Reihe pro Zeile') };
   },
   () => {
     const g = [];
@@ -1213,7 +1215,7 @@ export const matGens = [
       const a = R(2, 7), b = R(2, 7);
       g.push([a, b, a * b]);
     }
-    return { g, rule: 'Row: Col1 × Col2 = Col3' };
+    return { g, rule: L('Row: Col1 × Col2 = Col3', 'Zeile: Sp1 × Sp2 = Sp3') };
   },
   () => {
     const g = [];
@@ -1221,6 +1223,6 @@ export const matGens = [
       const a = R(2, 9), b = R(2, 9);
       g.push([a, b, a + b]);
     }
-    return { g, rule: 'Row: Col1 + Col2 = Col3' };
+    return { g, rule: L('Row: Col1 + Col2 = Col3', 'Zeile: Sp1 + Sp2 = Sp3') };
   },
 ];

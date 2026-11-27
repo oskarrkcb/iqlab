@@ -2,23 +2,26 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
+import { L } from '../i18n/lang';
+import { friendlyError } from '../lib/errors';
 import './Login.css';
 
 export default function Login() {
   const [searchParams] = useSearchParams();
-  const isReset = searchParams.get('reset') === '1';
+  const { user, recovery, signIn, signUp, signInWithGoogle, resetPassword, updatePassword } = useAuth();
+  const isReset = searchParams.get('reset') === '1' || recovery;
 
   const [view, setView] = useState(isReset ? 'newPassword' : 'signIn');
   // views: signIn, signUp, forgot, resetSent, confirmEmail, newPassword, passwordDone
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const { user, signIn, signUp, signInWithGoogle, resetPassword, updatePassword } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
 
@@ -27,20 +30,37 @@ export default function Login() {
     if (user && !isReset) navigate('/dashboard', { replace: true });
   }, [user, isReset, navigate]);
 
+  // Opening a reset link signs you in for this one purpose: show the "new password" form
+  useEffect(() => {
+    if (recovery) setView('newPassword'); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [recovery]);
+
+  const MIN_PW = 8;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSubmitting(true);
 
     if (view === 'signUp') {
+      if (password.length < MIN_PW) {
+        setSubmitting(false);
+        setError(L(`Password must be at least ${MIN_PW} characters.`, `Das Passwort braucht mindestens ${MIN_PW} Zeichen.`));
+        return;
+      }
+      if (password !== confirm) {
+        setSubmitting(false);
+        setError(L('The passwords do not match.', 'Die Passwörter stimmen nicht überein.'));
+        return;
+      }
       const { error } = await signUp(email, password);
       setSubmitting(false);
-      if (error) { setError(error.message); }
+      if (error) { setError(friendlyError(error)); }
       else { setView('confirmEmail'); }
     } else {
       const { error } = await signIn(email, password);
       setSubmitting(false);
-      if (error) { setError(error.message); }
+      if (error) { setError(friendlyError(error)); }
       else { navigate('/dashboard'); }
     }
   };
@@ -51,19 +71,19 @@ export default function Login() {
     setSubmitting(true);
     const { error } = await resetPassword(email);
     setSubmitting(false);
-    if (error) { setError(error.message); }
+    if (error) { setError(friendlyError(error)); }
     else { setView('resetSent'); }
   };
 
   const handleNewPassword = async (e) => {
     e.preventDefault();
     setError('');
-    if (newPw !== confirmPw) { setError('Passwords do not match'); return; }
-    if (newPw.length < 6) { setError('Password must be at least 6 characters'); return; }
+    if (newPw !== confirmPw) { setError(L('The passwords do not match.', 'Die Passwörter stimmen nicht überein.')); return; }
+    if (newPw.length < MIN_PW) { setError(L(`Password must be at least ${MIN_PW} characters.`, `Das Passwort braucht mindestens ${MIN_PW} Zeichen.`)); return; }
     setSubmitting(true);
     const { error } = await updatePassword(newPw);
     setSubmitting(false);
-    if (error) { setError(error.message); }
+    if (error) { setError(friendlyError(error)); }
     else { setView('passwordDone'); }
   };
 
@@ -82,11 +102,11 @@ export default function Login() {
               <div style={{ fontSize: 48, marginBottom: 16 }}>
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
               </div>
-              <h2 style={{ marginBottom: 8 }}>Check your email</h2>
+              <h2 style={{ marginBottom: 8 }}>{L('Check your email', 'Schau in dein Postfach')}</h2>
               <p style={{ color: 'var(--gray2)', fontSize: 14, lineHeight: 1.7, marginBottom: 24 }}>
-                We sent a confirmation link to<br/>
+                {L('We sent a confirmation link to', 'Wir haben einen Bestätigungslink geschickt an')}<br/>
                 <strong style={{ color: 'var(--white)' }}>{email}</strong><br/>
-                Click the link to activate your account.
+                {L('Click the link to activate your account.', 'Klick auf den Link, um dein Konto zu aktivieren.')}
               </p>
               <button className="btn btn-primary btn-w" onClick={() => setView('signIn')}>
                 {t.login.backToSignIn}
@@ -112,19 +132,31 @@ export default function Login() {
           )}
 
           {/* ── Set new password (after clicking reset link) ── */}
-          {view === 'newPassword' && (
+          {view === 'newPassword' && !user && (
+            <div style={{ textAlign: 'center', padding: '20px 0' }}>
+              <h2 style={{ marginBottom: 8 }}>{t.login.resetTitle}</h2>
+              <p style={{ color: 'var(--gray2)', fontSize: 14, lineHeight: 1.7, marginBottom: 24 }}>
+                {L('This reset link is invalid or has expired. Request a new one.', 'Dieser Link ist ungültig oder abgelaufen. Fordere einen neuen an.')}
+              </p>
+              <button className="btn btn-primary btn-w" onClick={() => { setError(''); setView('forgot'); }}>
+                {t.login.sendReset}
+              </button>
+            </div>
+          )}
+
+          {view === 'newPassword' && user && (
             <>
               <h2>{t.login.resetTitle}</h2>
               <p className="auth-subtitle">{t.login.newPassword}</p>
               <form onSubmit={handleNewPassword} className="auth-form">
                 <div className="form-group">
                   <label htmlFor="newPw">{t.login.newPassword}</label>
-                  <input type="password" id="newPw" className="form-input" placeholder="••••••••"
+                  <input type="password" id="newPw" className="form-input" placeholder="••••••••" autoComplete="new-password"
                     value={newPw} onChange={(e) => setNewPw(e.target.value)} required />
                 </div>
                 <div className="form-group">
                   <label htmlFor="confirmPw">{t.login.confirmNewPassword}</label>
-                  <input type="password" id="confirmPw" className="form-input" placeholder="••••••••"
+                  <input type="password" id="confirmPw" className="form-input" placeholder="••••••••" autoComplete="new-password"
                     value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} required />
                 </div>
                 <button type="submit" className="btn btn-primary btn-w btn-lg" disabled={submitting}>
@@ -156,7 +188,7 @@ export default function Login() {
               <form onSubmit={handleForgot} className="auth-form">
                 <div className="form-group">
                   <label htmlFor="resetEmail">{t.login.email}</label>
-                  <input type="email" id="resetEmail" className="form-input" placeholder="you@example.com"
+                  <input type="email" id="resetEmail" className="form-input" autoComplete="email" placeholder={L('you@example.com', 'du@beispiel.de')}
                     value={email} onChange={(e) => setEmail(e.target.value)} required />
                 </div>
                 <button type="submit" className="btn btn-primary btn-w btn-lg" disabled={submitting}>
@@ -181,7 +213,11 @@ export default function Login() {
           <button
             type="button"
             className="btn btn-w auth-google"
-            onClick={() => { setError(''); signInWithGoogle(); }}
+            onClick={async () => {
+              setError('');
+              const { error } = await signInWithGoogle();
+              if (error) setError(friendlyError(error));
+            }}
           >
             <svg width="18" height="18" viewBox="0 0 24 24">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z" fill="#4285F4"/>
@@ -192,7 +228,7 @@ export default function Login() {
             {t.login.google}
           </button>
 
-          <div className="auth-divider">or</div>
+          <div className="auth-divider">{t.login.or}</div>
 
           <form onSubmit={handleSubmit} className="auth-form">
             <div className="form-group">
@@ -201,7 +237,8 @@ export default function Login() {
                 type="email"
                 id="email"
                 className="form-input"
-                placeholder="you@example.com"
+                autoComplete="email"
+                placeholder={L('you@example.com', 'du@beispiel.de')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -213,6 +250,7 @@ export default function Login() {
                 type="password"
                 id="password"
                 className="form-input"
+                autoComplete={view === 'signUp' ? 'new-password' : 'current-password'}
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -226,7 +264,10 @@ export default function Login() {
                   type="password"
                   id="confirm"
                   className="form-input"
+                  autoComplete="new-password"
                   placeholder="••••••••"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
                   required
                 />
               </div>
@@ -237,10 +278,19 @@ export default function Login() {
               disabled={submitting}
             >
               {submitting
-                ? view === 'signUp' ? 'Creating account...' : 'Signing in...'
+                ? view === 'signUp' ? L('Creating account …', 'Konto wird erstellt …') : L('Signing in …', 'Anmeldung läuft …')
                 : view === 'signUp' ? t.login.signUp : t.login.signIn}
             </button>
             {error && <p style={{ color: 'var(--red)', fontSize: 13, marginTop: 8 }}>{error}</p>}
+            {view === 'signUp' && (
+              <p style={{ color: 'var(--gray3)', fontSize: 12, lineHeight: 1.6, marginTop: 4 }}>
+                {L('By signing up you accept our ', 'Mit der Registrierung akzeptierst du unsere ')}
+                <Link to="/terms" style={{ color: 'var(--accent)' }}>{L('Terms of Use', 'Nutzungsbedingungen')}</Link>
+                {L('. How we handle your data: ', '. Wie wir mit deinen Daten umgehen: ')}
+                <Link to="/privacy" style={{ color: 'var(--accent)' }}>{L('Privacy Policy', 'Datenschutzerklärung')}</Link>
+                {L('. You must be at least 16 years old.', '. Du musst mindestens 16 Jahre alt sein.')}
+              </p>
+            )}
           </form>
 
           {view === 'signIn' && (

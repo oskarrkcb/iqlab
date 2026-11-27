@@ -1,12 +1,30 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { iqQuestions } from '../games/iqQuestions';
+import { iqQuestionsDE } from '../games/iqQuestionsDE';
+import { L, getLang } from '../i18n/lang';
 import { shuf, R } from '../games/utils';
 import { useKeySelect } from '../games/useKeySelect';
 import { recordIQResult } from '../stats';
 import Footer from '../components/Footer';
 import { useLang } from '../i18n/LanguageContext';
 import './IQTest.css';
+
+// Questions in the current language (German texts keep the answer positions)
+const localQuestions = () => (getLang() === 'de'
+  ? iqQuestions.map((q, i) => (iqQuestionsDE[i] ? { ...q, ...iqQuestionsDE[i] } : q))
+  : iqQuestions);
+
+const CAT_LABEL = () => ({ pat: L('patterns', 'Muster'), logic: L('logic', 'Logik'), math: L('math', 'Mathe') });
+
+function Disclaimer() {
+  return (
+    <p style={{ color: 'var(--gray3)', fontSize: 12, lineHeight: 1.6, maxWidth: 460, margin: '16px auto 0' }}>
+      {L('A quick test for fun and practice. It is not a standardised IQ test, so the number is only a rough estimate.',
+         'Ein Schnelltest zum Spaß und Üben. Er ist kein normierter IQ-Test, die Zahl ist nur eine grobe Schätzung.')}
+    </p>
+  );
+}
 
 // ── SVG Matrix Cell renderer ──────────────────────────────────────────────
 
@@ -109,7 +127,7 @@ export default function IQTest() {
   const startTest = useCallback(() => {
     startTimeRef.current = Date.now();
     setBarWidths([0, 0, 0]);
-    setQuestions(shuf([...iqQuestions]).slice(0, 20));
+    setQuestions(shuf([...localQuestions()]).slice(0, 20));
     setQi(0); setCorrect(0); setSelected(-1); setLocked(false); setShowExpl(false);
     setCats({ logic: 0, math: 0, pat: 0, logicT: 0, mathT: 0, patT: 0 });
     setPhase('test');
@@ -184,13 +202,14 @@ export default function IQTest() {
         <div className="iq-intro">
           <div className="iq-intro-glow" />
           <div className="iq-intro-inner">
-            <div className="iq-intro-eye">IQ Assessment</div>
-            <h2 className="iq-intro-title">{t.iqTest.title}<span className="dim">How sharp are you?</span></h2>
+            <div className="iq-intro-eye">{L('Quick test', 'Schnelltest')}</div>
+            <h2 className="iq-intro-title">{t.iqTest.title}<span className="dim">{L('How sharp are you?', 'Wie fit ist dein Kopf?')}</span></h2>
             <div className="iq-intro-meta">
-              <div><div className="iq-intro-stat-v">20</div><div className="iq-intro-stat-l">Questions</div></div>
-              <div><div className="iq-intro-stat-v">~8</div><div className="iq-intro-stat-l">Minutes</div></div>
-              <div><div className="iq-intro-stat-v">3</div><div className="iq-intro-stat-l">Categories</div></div>
+              <div><div className="iq-intro-stat-v">20</div><div className="iq-intro-stat-l">{L('Questions', 'Fragen')}</div></div>
+              <div><div className="iq-intro-stat-v">~8</div><div className="iq-intro-stat-l">{L('Minutes', 'Minuten')}</div></div>
+              <div><div className="iq-intro-stat-v">3</div><div className="iq-intro-stat-l">{L('Categories', 'Bereiche')}</div></div>
             </div>
+            <Disclaimer />
             <div className="iq-intro-btns">
               <button className="btn-fill" onClick={startTest}>{t.iqTest.startTest}</button>
             </div>
@@ -213,6 +232,7 @@ export default function IQTest() {
               <div className="iq-result-num" ref={iqNumRef}>0</div>
               <div className="iq-result-num-lbl">{t.iqTest.estimatedIQ}</div>
               <div className="iq-result-desc">{result.desc}</div>
+              <Disclaimer />
             </div>
             <div className="iq-result-bars">
               {[
@@ -230,15 +250,15 @@ export default function IQTest() {
               ))}
             </div>
             <div className="iq-range-panel">
-              <div className="iq-range-panel-lbl">IQ Reference Range</div>
+              <div className="iq-range-panel-lbl">{L('IQ reference ranges', 'IQ-Bereiche')}</div>
               <div className="iq-range-rows">
                 {[
-                  { range: '130+',    label: 'Very Superior' },
-                  { range: '120–129', label: 'Superior' },
-                  { range: '110–119', label: 'High Average' },
-                  { range: '90–109',  label: 'Average' },
-                  { range: '80–89',   label: 'Low Average' },
-                  { range: '<80',     label: 'Below Average' },
+                  { range: '130+',    label: L('Very high', 'Sehr hoch') },
+                  { range: '120–129', label: L('High', 'Hoch') },
+                  { range: '110–119', label: L('High average', 'Oberer Durchschnitt') },
+                  { range: '90–109',  label: L('Average', 'Durchschnitt') },
+                  { range: '80–89',   label: L('Low average', 'Unterer Durchschnitt') },
+                  { range: '<80',     label: L('Below average', 'Unter dem Durchschnitt') },
                 ].map(tier => {
                   const n = result.iq;
                   const isCurrent =
@@ -297,7 +317,7 @@ export default function IQTest() {
           </div>
 
           <div className="iq-q-card">
-            <div className="iq-q-cat">{isMatrix ? 'pattern recognition' : q.cat}</div>
+            <div className="iq-q-cat">{isMatrix ? L('pattern recognition', 'Mustererkennung') : CAT_LABEL()[q.cat] || q.cat}</div>
             <div className="iq-q-text">{q.q}</div>
             {isMatrix && (
               <div className="iq-matrix-grid">
@@ -347,7 +367,7 @@ export default function IQTest() {
 
           {showExpl && (
             <div className="iq-explanation">
-              <div className="iq-expl-label">Explanation</div>
+              <div className="iq-expl-label">{L('Explanation', 'Erklärung')}</div>
               <div className="iq-expl-text">{q.ex}</div>
             </div>
           )}

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { GameStats, Feedback, Explanation, GameEnd, HighScoreBanner } from './GameShell';
 import { useKeySelect } from './useKeySelect';
 import { R, pick, shuf } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'algo';
 
 function generatePuzzle(difficulty = 'medium') {
@@ -29,11 +30,11 @@ function generatePuzzle(difficulty = 'medium') {
     return {
       q: `x = ${x}`,
       code: ops.map(o => `x = x ${o.op} ${o.val}`).join('\n'),
-      ask: 'What is x?',
+      ask: L('What is x?', 'Was ist x?'),
       answer: result,
       opts: shuf([result, result + R(1, 3), result - R(1, 3), result * 2].map(String)),
       get correct() { return this.opts.indexOf(String(result)); },
-      ex: `Step by step: x = ${x} → ${ops.map(o => `${o.op} ${o.val}`).join(' → ')} = ${result}`,
+      ex: `${L('Step by step', 'Schritt für Schritt')}: x = ${x} → ${ops.map(o => `${o.op} ${o.val}`).join(' → ')} = ${result}`,
     };
   }
 
@@ -49,7 +50,7 @@ function generatePuzzle(difficulty = 'medium') {
     return {
       q: `arr = [${arr.join(', ')}]`,
       code: `result = ${op === 'count even' ? 'count(x for x in arr if x % 2 == 0)' : `${op}(arr)`}`,
-      ask: 'What is result?',
+      ask: L('What is result?', 'Was ist result?'),
       answer: result,
       opts: shuf([result, result + R(1, 4), result - R(1, 4), result + R(5, 10)].filter(x => x >= 0).map(String)).slice(0, 4),
       get correct() { return this.opts.indexOf(String(result)); },
@@ -64,11 +65,11 @@ function generatePuzzle(difficulty = 'medium') {
     return {
       q: `a = ${a}, b = ${b}`,
       code: `if a > b:\n  result = a - b\nelse:\n  result = a + b`,
-      ask: 'What is result?',
+      ask: L('What is result?', 'Was ist result?'),
       answer: result,
       opts: shuf([result, a + b, a - b, a * b].map(String)),
       get correct() { return this.opts.indexOf(String(result)); },
-      ex: `${a} ${a > b ? '>' : '≤'} ${b}, so result = ${a} ${a > b ? '-' : '+'} ${b} = ${result}`,
+      ex: `${a} ${a > b ? '>' : '≤'} ${b}, ${L('so', 'also')} result = ${a} ${a > b ? '-' : '+'} ${b} = ${result}`,
     };
   }
 
@@ -81,11 +82,11 @@ function generatePuzzle(difficulty = 'medium') {
     return {
       q: `count = 0`,
       code: `for i in range(0, ${n}, ${step}):\n  count += 1`,
-      ask: 'What is count?',
+      ask: L('What is count?', 'Was ist count?'),
       answer: count,
       opts: shuf([count, count + 1, count - 1, n].map(String)),
       get correct() { return this.opts.indexOf(String(count)); },
-      ex: `range(0, ${n}, ${step}) = [${Array.from({ length: count }, (_, i) => i * step).join(', ')}] → ${count} iterations`,
+      ex: `range(0, ${n}, ${step}) = [${Array.from({ length: count }, (_, i) => i * step).join(', ')}] → ${count} ${L('iterations', 'Durchläufe')}`,
     };
   }
 
@@ -101,7 +102,7 @@ function generatePuzzle(difficulty = 'medium') {
     return {
       q: `s = "${word}"`,
       code: `result = ${op === 'len' ? 'len(s)' : op === 'reverse' ? 's[::-1]' : 's.upper()'}`,
-      ask: 'What is result?',
+      ask: L('What is result?', 'Was ist result?'),
       answer: result,
       opts: shuf([result, op === 'len' ? String(word.length + 1) : word, op === 'reverse' ? word : word.split('').reverse().join(''), word.toUpperCase()].filter((v, i, a) => a.indexOf(v) === i)).slice(0, 4),
       get correct() { return this.opts.indexOf(result); },
@@ -116,7 +117,7 @@ function generatePuzzle(difficulty = 'medium') {
   return {
     q: `def f(n):`,
     code: `  if n <= 1: return 1\n  return n * f(n-1)\n\nresult = f(${n})`,
-    ask: 'What is result?',
+    ask: L('What is result?', 'Was ist result?'),
     answer: result,
     opts: shuf([result, result + n, result / n, result * 2].map(v => String(Math.round(v)))),
     get correct() { return this.opts.indexOf(String(result)); },
@@ -151,11 +152,11 @@ export default function AlgoThinking({ onBack, difficulty = 'medium' }) {
     const ok = i === puzzle.correct;
     if (ok) {
       setState(s => ({ ...s, sc: s.sc + 15, sr: s.sr + 1, ok: s.ok + 1 }));
-      setFb({ type: 'ok', msg: 'Correct! +15' });
+      setFb({ type: 'ok', msg: L('Correct! +15', 'Richtig! +15') });
       setTimeout(nextRound, 1500);
     } else {
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: `Answer: ${puzzle.answer}` });
+      setFb({ type: 'err', msg: `${L('Answer', 'Antwort')}: ${puzzle.answer}` });
       setExpl({ steps: [puzzle.ex] });
       setWaiting(true);
     }
@@ -163,18 +164,18 @@ export default function AlgoThinking({ onBack, difficulty = 'medium' }) {
 
   useKeySelect(answer, puzzle?.opts?.length ?? 4, answered);
 
-  if (ended) return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={`${state.sc} points`} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }} onBack={onBack} />;
+  if (ended) return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={L(`${state.sc} points`, `${state.sc} Punkte`)} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }} onBack={onBack} />;
 
   return (
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Points', value: state.sc, color: 'var(--accent)' },
-        { label: 'Round', value: `${state.rn}/${MX}`, color: 'var(--orange)' },
-        { label: 'Streak', value: state.sr, color: 'var(--green)' },
+        { label: L('Points', 'Punkte'), value: state.sc, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${state.rn}/${MX}`, color: 'var(--orange)' },
+        { label: L('Streak', 'Serie'), value: state.sr, color: 'var(--green)' },
       ]} />
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12 }}>
-        Trace the code and find the output
+        {L('Trace the code and find the output', 'Geh den Code durch und finde die Ausgabe')}
       </p>
       {puzzle && (
         <>
@@ -206,7 +207,7 @@ export default function AlgoThinking({ onBack, difficulty = 'medium' }) {
       )}
       {fb && <Feedback type={fb.type} message={fb.msg} />}
       {expl && <Explanation steps={expl.steps} />}
-      {waiting && <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>Continue →</button>}
+      {waiting && <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>{L('Continue →', 'Weiter →')}</button>}
     </div>
   );
 }

@@ -143,7 +143,7 @@ export async function getPublicProfile(userId) {
   const entry = lb.find(r => r.user_id === userId);
   const rank = entry ? lb.findIndex(r => r.user_id === userId) + 1 : null;
   return {
-    displayName: profile?.display_name || 'Anonymous',
+    displayName: profile?.display_name || 'player',
     avatarUrl: profile?.avatar_url || null,
     bio: profile?.bio || null,
     totalPoints: entry?.total_points ?? 0,

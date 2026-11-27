@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, GameTimer, Feedback, Explanation, GameEnd, HighScoreBanner } from './GameShell';
 import { useKeySelect } from './useKeySelect';
 import { R, shuf, pick } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'ravens';
 
 // Filled shapes 0–4, their outline versions at +5 (● ○, ■ □, ▲ △, ◆ ◇, ★ ☆)
@@ -71,7 +72,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
       }
     }
     answer = { shape: shapes[2], size: sizes[2], color: COLORS[2 % COLORS.length] };
-    rule = 'Each row has the same shape, size increases left to right';
+    rule = L('Each row has the same shape, size increases left to right', 'Jede Zeile hat dieselbe Form, die Größe wächst von links nach rechts');
   } else if (type === 1) {
     // Column pattern: same shape per column, different color per row
     const shapes = shuf(SHAPES).slice(0, 3);
@@ -83,7 +84,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
       }
     }
     answer = { shape: shapes[2], size: 24, color: colors[2] };
-    rule = 'Each column has the same shape, each row has the same color';
+    rule = L('Each column has the same shape, each row has the same color', 'Jede Spalte hat dieselbe Form, jede Zeile dieselbe Farbe');
   } else if (type === 2) {
     // Rotation: number of shapes increases
     const shape = SHAPES[R(0, 5)];
@@ -96,7 +97,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
       }
     }
     answer = { shape, size: 18, color, count: 9 };
-    rule = 'Number of shapes increases by 1 in reading order (1→9)';
+    rule = L('Number of shapes increases by 1 in reading order (1→9)', 'Die Anzahl der Formen steigt in Leserichtung um 1 (1→9)');
   } else if (type === 3) {
     // Alternating pattern
     const s1 = SHAPES[R(0, 4)], s2 = SHAPES[R(5, 9)];
@@ -109,7 +110,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
       }
     }
     answer = { shape: s1, size: 24, color: c1 };
-    rule = 'Alternating pattern: shapes alternate in a checkerboard';
+    rule = L('Alternating pattern: shapes alternate in a checkerboard', 'Wechselmuster: Die Formen wechseln sich wie ein Schachbrett ab');
   } else if (type === 4) {
     // Double rule: rows determine shape, columns determine color
     const shapes = shuf(SHAPES).slice(0, 3);
@@ -121,7 +122,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
       }
     }
     answer = { shape: shapes[2], size: 24, color: colors[2] };
-    rule = 'Each row has the same shape AND each column has the same color';
+    rule = L('Each row has the same shape AND each column has the same color', 'Jede Zeile hat dieselbe Form UND jede Spalte dieselbe Farbe');
   } else if (type === 5) {
     // Progressive count: row 1 has 1 each, row 2 has 2 each, row 3 has 3 each
     const shapes = shuf(SHAPES).slice(0, 3);
@@ -133,7 +134,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
       }
     }
     answer = { shape: shapes[2], size: 18, color, count: 3 };
-    rule = 'Each row adds one more of each shape (1→2→3)';
+    rule = L('Each row adds one more of each shape (1→2→3)', 'Jede Zeile hat von jeder Form eine mehr (1→2→3)');
   } else if (type === 6) {
     // XOR / set completion: each row uses all 3 shapes, each col uses all 3 colors
     const shapes = shuf(SHAPES).slice(0, 3);
@@ -147,7 +148,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
       }
     }
     answer = { shape: shapes[offsets[2][2]], size: 24, color: colors[2] };
-    rule = 'Each row and column contains all 3 shapes exactly once (Latin square)';
+    rule = L('Each row and column contains all 3 shapes exactly once (Latin square)', 'Jede Zeile und Spalte enthält alle 3 Formen genau einmal (lateinisches Quadrat)');
   } else if (type === 7) {
     // Rows: one shape each; columns: 1, 2, 3 of it
     const shapes = shuf(SHAPES).slice(0, 3);
@@ -156,7 +157,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 3; c++) grid.push({ shape: shapes[r], size: 18, color, count: c + 1 });
     }
-    rule = 'Each row keeps its shape; the count goes 1 → 2 → 3 from left to right';
+    rule = L('Each row keeps its shape; the count goes 1 → 2 → 3 from left to right', 'Jede Zeile behält ihre Form, die Anzahl steigt von links nach rechts 1 → 2 → 3');
   } else if (type === 8) {
     // Addition: count in column 3 = column 1 + column 2
     const shapes = shuf(FILLED).slice(0, 3);
@@ -166,7 +167,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
       const a = R(1, 4), b = R(1, 4);
       [a, b, a + b].forEach(count => grid.push({ shape: shapes[r], size: 18, color: colors[r], count }));
     }
-    rule = 'In every row: count in column 3 = column 1 + column 2';
+    rule = L('In every row: count in column 3 = column 1 + column 2', 'In jeder Zeile: Anzahl in Spalte 3 = Spalte 1 + Spalte 2');
   } else if (type === 9) {
     // Two independent Latin squares: shapes shift right, colors shift left
     const shapes = shuf(SHAPES).slice(0, 3);
@@ -177,7 +178,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
         grid.push({ shape: shapes[(c + r) % 3], size: 24, color: colors[(c - r + 3) % 3] });
       }
     }
-    rule = 'Shapes shift one step right per row, colors shift one step left — every row and column has each shape and color once';
+    rule = L('Shapes shift one step right per row, colors shift one step left — every row and column has each shape and color once', 'Die Formen rücken pro Zeile eins nach rechts, die Farben eins nach links. Jede Zeile und Spalte hat jede Form und Farbe einmal');
   } else if (type === 10) {
     // Diagonals: shape constant along ↙ diagonals, color constant along ↘ diagonals
     const shapes = shuf(SHAPES).slice(0, 3);
@@ -188,7 +189,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
         grid.push({ shape: shapes[(r + c) % 3], size: 24, color: colors[(c - r + 3) % 3] });
       }
     }
-    rule = 'Shapes repeat along the ↙ diagonals, colors repeat along the ↘ diagonals';
+    rule = L('Shapes repeat along the ↙ diagonals, colors repeat along the ↘ diagonals', 'Formen wiederholen sich entlang der ↙-Diagonalen, Farben entlang der ↘-Diagonalen');
   } else if (type === 11) {
     // Fill XOR: column 3 is filled when exactly one of column 1 and 2 is filled
     const shapes = shuf(FILLED).slice(0, 3);
@@ -200,7 +201,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
       [f1, f2, f1 !== f2].forEach((filled, c) =>
         grid.push({ shape: filled ? shapes[r] : toggleFill(shapes[r]), size: 26, color: colors[c] }));
     }
-    rule = 'Each column has its own color. Column 3 is filled only if exactly one of columns 1 and 2 is filled (XOR)';
+    rule = L('Each column has its own color. Column 3 is filled only if exactly one of columns 1 and 2 is filled (XOR)', 'Jede Spalte hat ihre eigene Farbe. Spalte 3 ist nur gefüllt, wenn genau eine der Spalten 1 und 2 gefüllt ist (XOR)');
   } else if (type === 12) {
     // Three Latin squares at once: shape, color and count
     const shapes = shuf(SHAPES).slice(0, 3);
@@ -217,7 +218,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
         });
       }
     }
-    rule = 'Shape, color and count each appear exactly once in every row and column — three rules at once';
+    rule = L('Shape, color and count each appear exactly once in every row and column — three rules at once', 'Form, Farbe und Anzahl kommen in jeder Zeile und Spalte genau einmal vor: drei Regeln gleichzeitig');
   } else if (type === 13) {
     // Subtraction: count in column 3 = column 1 − column 2, colors rotate per row
     const shapes = shuf(SHAPES).slice(0, 3);
@@ -228,7 +229,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
       [b + d, b, d].forEach((count, c) =>
         grid.push({ shape: shapes[c], size: 18, color: colors[(c + r) % 3], count }));
     }
-    rule = 'Each column keeps its shape; count in column 3 = column 1 − column 2; colors rotate one step per row';
+    rule = L('Each column keeps its shape; count in column 3 = column 1 − column 2; colors rotate one step per row', 'Jede Spalte behält ihre Form, Anzahl in Spalte 3 = Spalte 1 − Spalte 2, die Farben rotieren pro Zeile um eins');
   } else {
     // Size grows per column, count grows per row, shapes form a Latin square
     const shapes = shuf(SHAPES).slice(0, 3);
@@ -240,7 +241,7 @@ function generatePuzzle(difficulty = 'medium', type = 0) {
         grid.push({ shape: shapes[(r + 2 * c) % 3], size: sizes[c], color, count: r + 1 });
       }
     }
-    rule = 'Size grows to the right, count grows downwards, and every row and column has each shape once';
+    rule = L('Size grows to the right, count grows downwards, and every row and column has each shape once', 'Die Größe wächst nach rechts, die Anzahl nach unten, und jede Zeile und Spalte hat jede Form einmal');
   }
 
   // The missing piece is always the bottom-right cell
@@ -312,7 +313,7 @@ export default function RavensMatrices({ onBack, difficulty = 'medium', timerMod
     if (timeLimit && timeLeft <= 0 && puzzle && !answered) {
       setAnswered(true);
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: "Time's up!" });
+      setFb({ type: 'err', msg: L('Time\'s up!', 'Zeit abgelaufen!') });
       setExpl({ steps: [puzzle.rule] });
       setWaiting(true);
     }
@@ -327,11 +328,11 @@ export default function RavensMatrices({ onBack, difficulty = 'medium', timerMod
     const ok = i === puzzle.ci;
     if (ok) {
       setState(s => ({ ...s, sc: s.sc + 15, sr: s.sr + 1, ok: s.ok + 1 }));
-      setFb({ type: 'ok', msg: 'Correct! +15' });
+      setFb({ type: 'ok', msg: L('Correct! +15', 'Richtig! +15') });
       setTimeout(nextRound, 1500);
     } else {
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: 'Wrong!' });
+      setFb({ type: 'err', msg: L('Wrong!', 'Falsch!') });
       setExpl({ steps: [puzzle.rule] });
       setWaiting(true);
     }
@@ -339,18 +340,18 @@ export default function RavensMatrices({ onBack, difficulty = 'medium', timerMod
 
   useKeySelect(pickOpt, optionCount, answered);
 
-  if (ended) return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={`${state.sc} points`} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }} onBack={onBack} />;
+  if (ended) return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={L(`${state.sc} points`, `${state.sc} Punkte`)} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }} onBack={onBack} />;
 
   return (
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Points', value: state.sc, color: 'var(--accent)' },
-        { label: 'Round', value: `${state.rn}/${MX}`, color: 'var(--orange)' },
-        { label: 'Streak', value: state.sr, color: 'var(--green)' },
+        { label: L('Points', 'Punkte'), value: state.sc, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${state.rn}/${MX}`, color: 'var(--orange)' },
+        { label: L('Streak', 'Serie'), value: state.sr, color: 'var(--green)' },
       ]} />
       {timeLimit && <GameTimer timeLeft={timeLeft} maxTime={timeLimit} />}
-      <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>Find the missing piece that completes the pattern matrix.</p>
+      <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>{L('Find the missing piece that completes the pattern matrix.', 'Finde das fehlende Teil, das die Matrix vervollständigt.')}</p>
       {puzzle && (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, maxWidth: 280, margin: '0 auto 20px' }}>
@@ -365,7 +366,7 @@ export default function RavensMatrices({ onBack, difficulty = 'medium', timerMod
               </div>
             ))}
           </div>
-          <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 11, marginBottom: 10 }}>Choose the answer:</p>
+          <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 11, marginBottom: 10 }}>{L('Choose the answer:', 'Wähle die Antwort:')}</p>
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(optionCount, 5)}, 1fr)`, gap: 8, maxWidth: optionCount > 4 ? 400 : 320, margin: '0 auto' }}>
             {puzzle.choices.map((cell, i) => (
               <div key={i} onClick={() => pickOpt(i)} style={{
@@ -382,7 +383,7 @@ export default function RavensMatrices({ onBack, difficulty = 'medium', timerMod
       )}
       {fb && <Feedback type={fb.type} message={fb.msg} />}
       {expl && <Explanation steps={expl.steps} />}
-      {waiting && <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>Continue →</button>}
+      {waiting && <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>{L('Continue →', 'Weiter →')}</button>}
     </div>
   );
 }

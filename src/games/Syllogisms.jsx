@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, GameTimer, Feedback, Explanation, GameEnd, HighScoreBanner } from './GameShell';
 import { useKeySelect } from './useKeySelect';
 import { R, pick, shuf } from './utils';
+import { L, getLang } from '../i18n/lang';
 const GAME_ID = 'syllogisms';
 
 const STATIC_PUZZLES = [
@@ -78,6 +79,7 @@ const PROPS = ['strong', 'fast', 'intelligent', 'dangerous', 'flexible', 'heavy'
 const NAMES = ['Anna', 'Ben', 'Clara', 'David', 'Eva', 'Felix', 'Gina', 'Hugo', 'Iris', 'Jan'];
 
 function genSyllogism(difficulty) {
+  if (getLang() === 'de') return genSyllogismDE(difficulty);
   const group = pick(GROUPS);
   const [A, B, C] = shuf(group).slice(0, 3);
   const [p1, p2] = shuf(PROPS).slice(0, 2);
@@ -131,6 +133,112 @@ function genSyllogism(difficulty) {
   }
 }
 
+// ── German versions ──
+// Static puzzles in the same order as STATIC_PUZZLES
+const STATIC_DE = [
+  { premises: ['Alle Hunde sind Tiere.', 'Alle Tiere sind Lebewesen.'],
+    opts: ['Alle Hunde sind Lebewesen.', 'Alle Lebewesen sind Hunde.', 'Einige Tiere sind keine Hunde.', 'Kein Schluss möglich.'],
+    ex: 'Kette: Hunde ⊂ Tiere ⊂ Lebewesen → Hunde ⊂ Lebewesen.' },
+  { premises: ['Alle Rosen sind Blumen.', 'Einige Blumen sind rot.'],
+    opts: ['Alle Rosen sind rot.', 'Einige Rosen könnten rot sein.', 'Keine Rosen sind rot.', 'Alle Blumen sind Rosen.'],
+    ex: 'Nur „einige Blumen“ sind rot. Rosen sind Blumen, also KÖNNTEN einige Rosen rot sein.' },
+  { premises: ['Kein Fisch kann fliegen.', 'Alle Lachse sind Fische.'],
+    opts: ['Einige Lachse können fliegen.', 'Alle Fische sind Lachse.', 'Kein Lachs kann fliegen.', 'Einige Fische sind keine Lachse.'],
+    ex: 'Lachse ⊂ Fische, kein Fisch kann fliegen → kein Lachs kann fliegen.' },
+  { premises: ['Alle Programmierer denken logisch.', 'Maria ist Programmiererin.'],
+    opts: ['Maria denkt nicht logisch.', 'Maria denkt logisch.', 'Alle, die logisch denken, sind Programmierer.', 'Kein Schluss möglich.'],
+    ex: 'Maria ∈ Programmierer, alle Programmierer denken logisch → Maria denkt logisch.' },
+  { premises: ['Einige Schüler sind Sportler.', 'Alle Sportler sind gesund.'],
+    opts: ['Alle Schüler sind gesund.', 'Einige Schüler sind gesund.', 'Keine Schüler sind Sportler.', 'Alle Gesunden sind Schüler.'],
+    ex: 'Einige Schüler sind Sportler, Sportler sind gesund → einige Schüler sind gesund.' },
+  { premises: ['Wenn es regnet, ist der Boden nass.', 'Der Boden ist nass.'],
+    opts: ['Es hat geregnet.', 'Es könnte geregnet haben.', 'Es hat nicht geregnet.', 'Der Boden ist immer nass.'],
+    ex: 'Von der Folge auf die Ursache zu schließen ist ein Fehlschluss. Der Boden kann auch aus anderen Gründen nass sein.' },
+  { premises: ['Alle Metalle leiten Strom.', 'Kupfer ist ein Metall.'],
+    opts: ['Kupfer leitet keinen Strom.', 'Kupfer leitet Strom.', 'Alle Leiter sind Kupfer.', 'Einige Metalle sind kein Kupfer.'],
+    ex: 'Kupfer ∈ Metalle, Metalle leiten → Kupfer leitet.' },
+  { premises: ['Kein Reptil hat Fell.', 'Einige Haustiere haben Fell.'],
+    opts: ['Einige Haustiere sind Reptilien.', 'Keine Haustiere sind Reptilien.', 'Einige Haustiere sind keine Reptilien.', 'Alle Reptilien sind Haustiere.'],
+    ex: 'Haustiere mit Fell können keine Reptilien sein → einige Haustiere sind keine Reptilien.' },
+  { premises: ['Wenn A > B und B > C, dann A > C.', 'X > Y und Y > Z.'],
+    opts: ['Z > X', 'X = Z', 'X > Z', 'Y > X'],
+    ex: 'Transitivität: X > Y > Z → X > Z.' },
+  { premises: ['Alle Quadrate sind Rechtecke.', 'Alle Rechtecke haben 4 rechte Winkel.'],
+    opts: ['Alle Rechtecke sind Quadrate.', 'Quadrate haben 4 rechte Winkel.', 'Einige Rechtecke haben keine rechten Winkel.', 'Quadrate sind keine Rechtecke.'],
+    ex: 'Quadrate ⊂ Rechtecke ⊂ Formen mit 4 rechten Winkeln.' },
+  { premises: ['Entweder es ist Tag oder es ist Nacht.', 'Es ist nicht Tag.'],
+    opts: ['Es ist keins von beiden.', 'Es ist Nacht.', 'Es könnte beides sein.', 'Kein Schluss möglich.'],
+    ex: 'Disjunktiver Schluss: A oder B, nicht A → B.' },
+  { premises: ['Wenn du viel lernst, bestehst du die Prüfung.', 'Du hast die Prüfung nicht bestanden.'],
+    opts: ['Du hast viel gelernt.', 'Du hast nicht viel gelernt.', 'Die Prüfung war zu schwer.', 'Kein Schluss möglich.'],
+    ex: 'Modus tollens: Wenn P→Q und ¬Q, dann ¬P.' },
+];
+
+// [plural, singular with indefinite article]
+const GROUPS_DE = [
+  [['Hunde', 'ein Hund'], ['Katzen', 'eine Katze'], ['Vögel', 'ein Vogel'], ['Pferde', 'ein Pferd'], ['Adler', 'ein Adler'], ['Delfine', 'ein Delfin'], ['Wölfe', 'ein Wolf'], ['Tiger', 'ein Tiger']],
+  [['Ärzte', 'ein Arzt'], ['Ingenieure', 'ein Ingenieur'], ['Lehrer', 'ein Lehrer'], ['Forscher', 'ein Forscher'], ['Sportler', 'ein Sportler'], ['Künstler', 'ein Künstler'], ['Musiker', 'ein Musiker'], ['Piloten', 'ein Pilot']],
+  [['Metalle', 'ein Metall'], ['Flüssigkeiten', 'eine Flüssigkeit'], ['Fahrzeuge', 'ein Fahrzeug'], ['Kristalle', 'ein Kristall'], ['Gase', 'ein Gas'], ['Minerale', 'ein Mineral'], ['Kunststoffe', 'ein Kunststoff'], ['Legierungen', 'eine Legierung']],
+  [['Rosen', 'eine Rose'], ['Tulpen', 'eine Tulpe'], ['Eichen', 'eine Eiche'], ['Farne', 'ein Farn'], ['Kakteen', 'ein Kaktus'], ['Kiefern', 'eine Kiefer'], ['Palmen', 'eine Palme'], ['Orchideen', 'eine Orchidee']],
+];
+const PROPS_DE = ['stark', 'schnell', 'intelligent', 'gefährlich', 'flexibel', 'schwer', 'wertvoll', 'selten', 'bunt', 'uralt'];
+const kein = (a) => 'k' + a; // "ein Hund" → "kein Hund", "eine Katze" → "keine Katze"
+const NO_CONCLUSION = 'Kein Schluss möglich.';
+
+function genSyllogismDE(difficulty) {
+  const group = pick(GROUPS_DE);
+  const [[A, a1], [B, b1]] = shuf(group).slice(0, 2);
+  const [p1, p2] = shuf(PROPS_DE).slice(0, 2);
+  const name = pick(NAMES);
+  const type = difficulty === 'easy' ? R(0, 2) : difficulty === 'medium' ? R(0, 4) : difficulty === 'hard' ? R(3, 7) : R(5, 9);
+  const q = 'Also:';
+
+  switch (type) {
+    case 0:
+      return { premises: [`Alle ${A} sind ${p1}.`, `Alles, was ${p1} ist, ist ${p2}.`], q,
+        opts: [`Alle ${A} sind ${p2}.`, `Alles, was ${p2} ist, gehört zu den ${A}.`, `Einige ${A} sind nicht ${p2}.`, NO_CONCLUSION],
+        correct: 0, ex: `Kette: ${A} ⊂ ${p1} ⊂ ${p2} → ${A} ⊂ ${p2}.` };
+    case 1:
+      return { premises: [`Alle ${A} sind ${p1}.`, `${name} ist ${a1}.`], q,
+        opts: [`${name} ist ${p1}.`, `${name} ist nicht ${p1}.`, `Alles, was ${p1} ist, gehört zu den ${A}.`, NO_CONCLUSION],
+        correct: 0, ex: `${name} ∈ ${A}, alle ${A} sind ${p1} → ${name} ist ${p1}.` };
+    case 2:
+      return { premises: [`Keine ${A} sind ${p1}.`, `Alle ${B} sind ${A}.`], q,
+        opts: [`Einige ${B} sind ${p1}.`, `Alle ${A} sind ${B}.`, `Keine ${B} sind ${p1}.`, `Einige ${A} sind ${p1}.`],
+        correct: 2, ex: `${B} ⊂ ${A}, keine ${A} sind ${p1} → keine ${B} sind ${p1}.` };
+    case 3:
+      return { premises: [`Einige ${A} sind ${p1}.`, `Alles, was ${p1} ist, ist ${p2}.`], q,
+        opts: [`Alle ${A} sind ${p2}.`, `Einige ${A} sind ${p2}.`, `Keine ${A} sind ${p2}.`, `Alles, was ${p2} ist, gehört zu den ${A}.`],
+        correct: 1, ex: `Einige ${A} sind ${p1}, ${p1} → ${p2}, also sind einige ${A} ${p2}.` };
+    case 4:
+      return { premises: [`${name} ist entweder ${a1} oder ${b1}.`, `${name} ist ${kein(a1)}.`], q,
+        opts: [`${name} ist keins von beiden.`, `${name} ist ${b1}.`, 'Es könnte beides sein.', NO_CONCLUSION],
+        correct: 1, ex: 'Disjunktiver Schluss: A oder B, nicht A → B.' };
+    case 5:
+      return { premises: [`Wenn ${name} ${a1} ist, dann ist ${name} ${p1}.`, `${name} ist nicht ${p1}.`], q,
+        opts: [`${name} ist ${a1}.`, `${name} ist ${kein(a1)}.`, `${name} könnte ${a1} sein.`, NO_CONCLUSION],
+        correct: 1, ex: 'Modus tollens: Wenn P→Q und ¬Q, dann ¬P.' };
+    case 6:
+      return { premises: [`Wenn etwas ${a1} ist, dann ist es ${p1}.`, `${name} ist ${p1}.`], q,
+        opts: [`${name} ist ${a1}.`, `${name} könnte ${a1} sein.`, `${name} ist ${kein(a1)}.`, NO_CONCLUSION],
+        correct: 1, ex: `Fehlschluss: Wer ${p1} ist, muss nicht ${a1} sein.` };
+    case 7:
+      return { premises: [`Keine ${A} sind ${p1}.`, `Einige ${B} sind ${p1}.`], q,
+        opts: [`Einige ${B} sind ${A}.`, `Keine ${B} sind ${A}.`, `Einige ${B} sind keine ${A}.`, `Alle ${A} sind ${B}.`],
+        correct: 2, ex: `${B}, die ${p1} sind, können keine ${A} sein (keine ${A} sind ${p1}) → einige ${B} sind keine ${A}.` };
+    case 8: {
+      const [q1, q2, q3] = shuf(PROPS_DE).slice(0, 3);
+      return { premises: [`Alles, was ${q1} ist, ist ${q2}.`, `Alles, was ${q2} ist, ist ${q3}.`, `${name} ist ${q1}.`], q,
+        opts: [`${name} ist ${q3}.`, `${name} ist nicht ${q3}.`, `Alles, was ${q3} ist, ist ${q1}.`, NO_CONCLUSION],
+        correct: 0, ex: `Kette: ${q1} → ${q2} → ${q3}. ${name} ist ${q1} → ${name} ist ${q3}.` };
+    }
+    default:
+      return { premises: [`Wenn ${name} ${a1} ist, dann ist ${name} ${p1}.`, `${name} ist ${kein(a1)}.`], q,
+        opts: [`${name} ist nicht ${p1}.`, `${name} könnte trotzdem ${p1} sein.`, `${name} ist ${p1}.`, NO_CONCLUSION],
+        correct: 1, ex: `Fehlschluss: Wer ${kein(a1)} ist, kann trotzdem ${p1} sein.` };
+  }
+}
+
 function getPuzzle(difficulty) {
   // Mix: 40% generated, 60% from static pool (filtered by diff)
   if (Math.random() < 0.4) {
@@ -139,7 +247,11 @@ function getPuzzle(difficulty) {
       if (difficulty === 'medium') return p.diff === 'easy' || p.diff === 'medium';
       return true;
     });
-    if (pool.length > 0) return pick(pool);
+    if (pool.length > 0) {
+      const p = pick(pool);
+      const de = getLang() === 'de' && STATIC_DE[STATIC_PUZZLES.indexOf(p)];
+      return de ? { ...p, ...de, q: 'Also:' } : p;
+    }
   }
   return genSyllogism(difficulty);
 }
@@ -185,7 +297,7 @@ export default function Syllogisms({ onBack, difficulty = 'medium', timerMode = 
     if (timeLimit && timeLeft <= 0 && puzzle && !answered) {
       setAnswered(true); setWaiting(true);
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: "Time's up!" });
+      setFb({ type: 'err', msg: L('Time\'s up!', 'Zeit abgelaufen!') });
       setExpl({ steps: [puzzle.ex] });
     }
   }, [timeLeft, puzzle, answered, timeLimit]);
@@ -199,11 +311,11 @@ export default function Syllogisms({ onBack, difficulty = 'medium', timerMode = 
     const ok = i === puzzle.correct;
     if (ok) {
       setState(s => ({ ...s, sc: s.sc + 15, sr: s.sr + 1, ok: s.ok + 1 }));
-      setFb({ type: 'ok', msg: 'Correct! +15' });
+      setFb({ type: 'ok', msg: L('Correct! +15', 'Richtig! +15') });
       setTimeout(nextRound, 1500);
     } else {
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: 'Wrong!' });
+      setFb({ type: 'err', msg: L('Wrong!', 'Falsch!') });
       setExpl({ steps: [puzzle.ex] });
       setWaiting(true);
     }
@@ -211,19 +323,19 @@ export default function Syllogisms({ onBack, difficulty = 'medium', timerMode = 
 
   useKeySelect(answer, puzzle?.opts?.length ?? 4, answered);
 
-  if (ended) return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={`${state.sc} points`} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setPool([]); setEnded(false); }} onBack={onBack} />;
+  if (ended) return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={L(`${state.sc} points`, `${state.sc} Punkte`)} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setPool([]); setEnded(false); }} onBack={onBack} />;
 
   return (
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Points', value: state.sc, color: 'var(--accent)' },
-        { label: 'Round', value: `${state.rn}/${MX}`, color: 'var(--orange)' },
-        { label: 'Streak', value: state.sr, color: 'var(--green)' },
+        { label: L('Points', 'Punkte'), value: state.sc, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${state.rn}/${MX}`, color: 'var(--orange)' },
+        { label: L('Streak', 'Serie'), value: state.sr, color: 'var(--green)' },
       ]} />
       {timeLimit && <GameTimer timeLeft={timeLeft} maxTime={timeLimit} />}
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
-        Determine if the conclusion logically follows from the two premises.
+        {L('Pick the conclusion that logically follows from the premises.', 'Wähle die Schlussfolgerung, die logisch aus den Aussagen folgt.')}
       </p>
       {puzzle && (
         <>
@@ -253,7 +365,7 @@ export default function Syllogisms({ onBack, difficulty = 'medium', timerMode = 
       )}
       {fb && <Feedback type={fb.type} message={fb.msg} />}
       {expl && <Explanation steps={expl.steps} />}
-      {waiting && <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>Continue →</button>}
+      {waiting && <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>{L('Continue →', 'Weiter →')}</button>}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, GameTimer, Feedback, Explanation, GameEnd, HighScoreBanner } from './GameShell';
 import { useKeySelect } from './useKeySelect';
 import { R, pick, shuf, oooGens } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'ooo';
 const TIME_LIMIT = { easy: null, medium: null, hard: 15, 'really-hard': 10 };
 const ITEM_COUNT = { easy: 6, medium: 6, hard: 7, 'really-hard': 8 };
@@ -18,7 +19,7 @@ const genSquares = (count) => {
   do { odd = R(2, 99); } while (Math.sqrt(odd) === Math.floor(Math.sqrt(odd)));
   const nums = [...squares];
   nums.splice(oi, 0, odd);
-  return { nums, oi, rule: `All perfect squares — <b>${odd}</b> is not a perfect square` };
+  return { nums, oi, rule: L(`All perfect squares — <b>${odd}</b> is not a perfect square`, `Alles Quadratzahlen, nur <b>${odd}</b> nicht`) };
 };
 
 /** Fibonacci: all fibonacci except one */
@@ -31,7 +32,7 @@ const genFibonacci = (count) => {
   do { odd = R(4, 140); } while (fibSet.has(odd));
   const nums = [...chosen];
   nums.splice(oi, 0, odd);
-  return { nums, oi, rule: `All Fibonacci numbers — <b>${odd}</b> is not Fibonacci` };
+  return { nums, oi, rule: L(`All Fibonacci numbers — <b>${odd}</b> is not Fibonacci`, `Alles Fibonacci-Zahlen, nur <b>${odd}</b> nicht`) };
 };
 
 /** Divisible by N: all divisible by N except one */
@@ -47,7 +48,7 @@ const genDivisible = (count) => {
   let odd;
   do { odd = R(base + 1, base * 14); } while (odd % base === 0);
   nums.splice(oi, 0, odd);
-  return { nums, oi, rule: `All divisible by ${base} — <b>${odd}</b> is not` };
+  return { nums, oi, rule: L(`All divisible by ${base} — <b>${odd}</b> is not`, `Alle durch ${base} teilbar, nur <b>${odd}</b> nicht`) };
 };
 
 /** Digit sum: all have same digit sum except one */
@@ -63,7 +64,7 @@ const genDigitSum = (count) => {
   do { odd = R(10, 199); } while (digitSum(odd) === target);
   const nums = [...chosen];
   nums.splice(oi, 0, odd);
-  return { nums, oi, rule: `All have digit sum ${target} — <b>${odd}</b> has digit sum ${digitSum(odd)}` };
+  return { nums, oi, rule: L(`All have digit sum ${target} — <b>${odd}</b> has digit sum ${digitSum(odd)}`, `Alle haben die Quersumme ${target}, nur <b>${odd}</b> hat ${digitSum(odd)}`) };
 };
 
 // Generator pools by difficulty
@@ -171,7 +172,7 @@ export default function OddOneOut({ onBack, difficulty = 'medium', timerMode = '
     if (timeLimit && timeLeft <= 0 && puzzle && !answered) {
       setAnswered(true);
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: "Time's up!" });
+      setFb({ type: 'err', msg: L('Time\'s up!', 'Zeit abgelaufen!') });
       setExpl({ steps: [puzzle.rule] });
       setWaiting(true);
     }
@@ -186,11 +187,11 @@ export default function OddOneOut({ onBack, difficulty = 'medium', timerMode = '
     const ok = i === puzzle.oi;
     if (ok) {
       setState(s => ({ ...s, sc: s.sc + 15, sr: s.sr + 1, ok: s.ok + 1 }));
-      setFb({ type: 'ok', msg: 'Correct! +15' });
+      setFb({ type: 'ok', msg: L('Correct! +15', 'Richtig! +15') });
       setTimeout(nextRound, 1500);
     } else {
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: 'Wrong!' });
+      setFb({ type: 'err', msg: L('Wrong!', 'Falsch!') });
       setExpl({ steps: [puzzle.rule] });
       setWaiting(true);
     }
@@ -199,19 +200,19 @@ export default function OddOneOut({ onBack, difficulty = 'medium', timerMode = '
   useKeySelect(pickNum, puzzle?.nums?.length ?? 4, answered);
 
   if (ended) {
-    return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={`${state.sc} points`} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }} onBack={onBack} />;
+    return <GameEnd gameId={GAME_ID} score={state.sc} correct={state.ok} total={MX} label={L(`${state.sc} points`, `${state.sc} Punkte`)} onReplay={() => { setState({ sc: 0, rn: 0, sr: 0, ok: 0 }); setEnded(false); }} onBack={onBack} />;
   }
 
   return (
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Points', value: state.sc, color: 'var(--accent)' },
-        { label: 'Round', value: `${state.rn}/${MX}`, color: 'var(--orange)' },
-        { label: 'Streak', value: state.sr, color: 'var(--green)' },
+        { label: L('Points', 'Punkte'), value: state.sc, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${state.rn}/${MX}`, color: 'var(--orange)' },
+        { label: L('Streak', 'Serie'), value: state.sr, color: 'var(--green)' },
       ]} />
       {timeLimit && <GameTimer timeLeft={timeLeft} maxTime={timeLimit} />}
-      <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 8, lineHeight: 1.5 }}>Find the item that doesn't belong in the group.</p>
+      <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 8, lineHeight: 1.5 }}>{L('Find the item that doesn\'t belong in the group.', 'Finde das Element, das nicht zur Gruppe passt.')}</p>
       {puzzle && (
         <div className="g-oog">
           {puzzle.nums.map((n, i) => (
@@ -228,7 +229,7 @@ export default function OddOneOut({ onBack, difficulty = 'medium', timerMode = '
       {fb && <Feedback type={fb.type} message={fb.msg} />}
       {expl && <Explanation steps={expl.steps} />}
       {waiting && (
-        <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>Continue →</button>
+        <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={nextRound}>{L('Continue →', 'Weiter →')}</button>
       )}
     </div>
   );

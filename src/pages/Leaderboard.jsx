@@ -3,14 +3,16 @@ import { Link } from 'react-router-dom';
 import Footer from '../components/Footer';
 import { getLeaderboard } from '../stats';
 import { useAuth } from '../context/AuthContext';
+import { useLang } from '../i18n/LanguageContext';
+import { L, fmt } from '../i18n/lang';
 import './Dashboard.css';
 
 function shareLeaderboard() {
   const url = `${window.location.origin}/leaderboard`;
   if (navigator.share) {
-    navigator.share({ title: 'IQLab World Rankings', url });
+    navigator.share({ title: L('IQLab Leaderboard', 'IQLab Rangliste'), url }).catch(() => {});
   } else {
-    navigator.clipboard.writeText(url);
+    navigator.clipboard?.writeText(url).catch(() => {});
   }
 }
 
@@ -49,6 +51,7 @@ const shareBtn = { padding: '8px 14px', background: 'var(--bg3)', border: '1px s
 
 export default function Leaderboard() {
   const { user } = useAuth();
+  useLang(); // re-render when the language changes
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -70,15 +73,15 @@ export default function Leaderboard() {
       <div style={{ flex: 1, maxWidth: 820, width: '100%', margin: '0 auto', padding: '48px 24px 80px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 40 }}>
           <div>
-            <h1 style={{ fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--white)', marginBottom: 4 }}>World Rankings</h1>
-            <p style={{ fontSize: 12, color: 'var(--gray2)', fontWeight: 300 }}>Top Spieler auf IQLab — basierend auf Gesamtpunkten.</p>
+            <h1 style={{ fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--white)', marginBottom: 4 }}>{L('Leaderboard', 'Rangliste')}</h1>
+            <p style={{ fontSize: 12, color: 'var(--gray2)', fontWeight: 300 }}>{L('Top players on IQLab, based on total points.', 'Die besten Spieler auf IQLab, nach Gesamtpunkten.')}</p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <button onClick={shareLeaderboard} style={shareBtn} title="Rangliste teilen">
-              ↗ Teilen
+            <button onClick={shareLeaderboard} style={shareBtn} title={L('Share leaderboard', 'Rangliste teilen')}>
+              ↗ {L('Share', 'Teilen')}
             </button>
             {!user && (
-              <Link to="/login" className="btn btn-primary">Jetzt mitspielen</Link>
+              <Link to="/login" className="btn btn-primary">{L('Join now', 'Jetzt mitspielen')}</Link>
             )}
           </div>
         </div>
@@ -86,16 +89,16 @@ export default function Leaderboard() {
         <div className="db-card" style={{ marginTop: 24 }}>
           {loading ? (
             <p style={{ color: 'var(--gray3)', fontSize: 14, padding: '24px 0', textAlign: 'center' }}>
-              Lade Rangliste …
+              {L('Loading leaderboard …', 'Lade Rangliste …')}
             </p>
           ) : rows.length === 0 ? (
             <p style={{ color: 'var(--gray3)', fontSize: 14, padding: '24px 0', textAlign: 'center' }}>
-              Noch keine Einträge — sei der Erste!
+              {L('No entries yet. Be the first!', 'Noch keine Einträge. Sei der Erste!')}
             </p>
           ) : (
             <>
               <div className="db-lb-header">
-                <span>#</span><span>Player</span><span>Points</span>
+                <span>#</span><span>{L('Player', 'Spieler')}</span><span>{L('Points', 'Punkte')}</span>
               </div>
               {rows.map((entry, i) => {
                 const isMe = user?.id === entry.user_id;
@@ -108,11 +111,11 @@ export default function Leaderboard() {
                   >
                     <span className="db-lb-rank">{i + 1}</span>
                     <span className="db-lb-name">
-                      {entry.display_name || 'Anonymous'}
-                      {isMe && <span className="db-lb-you-tag">You</span>}
+                      {entry.display_name || L('Anonymous', 'Anonym')}
+                      {isMe && <span className="db-lb-you-tag">{L('You', 'Du')}</span>}
                       <RankBadge points={entry.total_points} />
                     </span>
-                    <span className="db-lb-elo">{Number(entry.total_points).toLocaleString()}</span>
+                    <span className="db-lb-elo">{fmt(entry.total_points)}</span>
                   </Link>
                 );
               })}

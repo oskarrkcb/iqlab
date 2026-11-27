@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { GameStats, Feedback, GameEnd, HighScoreBanner, NumPad, applyNumKey } from './GameShell';
 import { R, pick } from './utils';
 import { useLang } from '../i18n/LanguageContext';
+import { L } from '../i18n/lang';
 const GAME_ID = 'tricks';
 
 // Mental math tricks: learn a shortcut, then practise it.
@@ -163,7 +164,7 @@ const ROUNDS = 10;
 
 export default function MathTricks({ onBack, difficulty = 'medium' }) {
   const { lang } = useLang();
-  const L = (o) => (typeof o === 'string' ? o : o[lang] || o.en);
+  const tr = (o) => (typeof o === 'string' ? o : o[lang] || o.en);
   const [trick, setTrick] = useState(null);   // null = choose, 'mixed', or a trick
   const [phase, setPhase] = useState('menu');  // menu, lesson, play
   const [problem, setProblem] = useState(null);
@@ -201,10 +202,10 @@ export default function MathTricks({ onBack, difficulty = 'medium' }) {
     setWaiting(true);
     if (v === problem.ans) {
       setState(s => ({ ...s, sc: s.sc + 10 + Math.min(s.sr, 5), sr: s.sr + 1, ok: s.ok + 1 }));
-      setFb({ type: 'ok', msg: `Correct! ${problem.ans}` });
+      setFb({ type: 'ok', msg: `${L('Correct!', 'Richtig!')} ${problem.ans}` });
     } else {
       setState(s => ({ ...s, sr: 0 }));
-      setFb({ type: 'err', msg: `Answer: <b>${problem.ans}</b>` });
+      setFb({ type: 'err', msg: `${L('Answer', 'Antwort')}: <b>${problem.ans}</b>` });
     }
     setSteps(problem.steps);
   };
@@ -218,7 +219,7 @@ export default function MathTricks({ onBack, difficulty = 'medium' }) {
         score={state.sc}
         correct={state.ok}
         total={ROUNDS}
-        label={`${state.ok}/${ROUNDS} · ${trick === 'mixed' ? 'Mixed' : L(trick.name)}`}
+        label={`${state.ok}/${ROUNDS} · ${trick === 'mixed' ? L('Mixed', 'Gemischt') : tr(trick.name)}`}
         onReplay={() => { setEnded(false); begin(); }}
         onBack={onBack}
       />
@@ -236,7 +237,7 @@ export default function MathTricks({ onBack, difficulty = 'medium' }) {
           {TRICKS.map(t => (
             <button key={t.id} type="button" className="g-numkey" style={{ height: 'auto', padding: '14px 10px', fontSize: 14, fontFamily: 'var(--font)' }}
               onClick={() => { setTrick(t); setPhase('lesson'); }}>
-              {L(t.name)}
+              {tr(t.name)}
             </button>
           ))}
           <button type="button" className="g-numkey" style={{ height: 'auto', padding: '14px 10px', fontSize: 14, fontFamily: 'var(--font)', borderColor: 'var(--accent)' }}
@@ -254,9 +255,9 @@ export default function MathTricks({ onBack, difficulty = 'medium' }) {
       <div className="game-frame">
         {list.map(t => (
           <div key={t.id} className="g-expl" style={{ marginBottom: 10 }}>
-            <h4>{L(t.name)}</h4>
-            <p style={{ fontSize: 13, lineHeight: 1.6, margin: '0 0 8px' }}>{L(t.rule)}</p>
-            <div className="g-expl-formula">{L(t.example)}</div>
+            <h4>{tr(t.name)}</h4>
+            <p style={{ fontSize: 13, lineHeight: 1.6, margin: '0 0 8px' }}>{tr(t.rule)}</p>
+            <div className="g-expl-formula">{tr(t.example)}</div>
           </div>
         ))}
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
@@ -271,13 +272,13 @@ export default function MathTricks({ onBack, difficulty = 'medium' }) {
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Points', value: state.sc, color: 'var(--accent)' },
-        { label: 'Round', value: `${state.rn}/${ROUNDS}`, color: 'var(--orange)' },
-        { label: 'Streak', value: state.sr, color: 'var(--green)' },
+        { label: L('Points', 'Punkte'), value: state.sc, color: 'var(--accent)' },
+        { label: L('Round', 'Runde'), value: `${state.rn}/${ROUNDS}`, color: 'var(--orange)' },
+        { label: L('Streak', 'Serie'), value: state.sr, color: 'var(--green)' },
       ]} />
       {problem && (
         <>
-          <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, margin: '0 0 4px' }}>{L(problem.trick.name)}</p>
+          <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, margin: '0 0 4px' }}>{tr(problem.trick.name)}</p>
           <div className="g-spq">{problem.q} = ?</div>
           <div style={{ display: 'flex', gap: 8 }}>
             <input
@@ -306,7 +307,7 @@ export default function MathTricks({ onBack, difficulty = 'medium' }) {
       )}
       {waiting && (
         <button className="btn btn-green btn-w" style={{ marginTop: 12 }} onClick={() => nextProblem()}>
-          {state.rn >= ROUNDS ? 'Finish' : 'Next →'}
+          {state.rn >= ROUNDS ? L('Finish', 'Fertig') : L('Next →', 'Weiter →')}
         </button>
       )}
     </div>

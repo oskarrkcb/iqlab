@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLang } from '../i18n/LanguageContext';
+import { L } from '../i18n/lang';
 import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
 
@@ -28,12 +29,12 @@ export default function Navbar() {
           <Link to="/" className={isActive('/') ? 'active' : ''}>{t.nav.home}</Link>
           <Link to="/dashboard" className={isActive('/dashboard') ? 'active' : ''}>{t.nav.dashboard}</Link>
           <Link to="/training" className={isActive('/training') ? 'active' : ''}>{t.nav.training}</Link>
-          <Link to="/leaderboard" className={isActive('/leaderboard') ? 'active' : ''}>Leaderboard</Link>
-          {user && <Link to="/profile" className={isActive('/profile') ? 'active' : ''}>Profil</Link>}
+          <Link to="/leaderboard" className={isActive('/leaderboard') ? 'active' : ''}>{L('Leaderboard', 'Rangliste')}</Link>
+          {user && <Link to="/profile" className={isActive('/profile') ? 'active' : ''}>{L('Profile', 'Profil')}</Link>}
           {!user && <Link to="/login" className={isActive('/login') ? 'active' : ''}>{t.nav.login}</Link>}
         </div>
         <div className="nav-actions">
-          <button onClick={toggleLang} style={{
+          <button onClick={toggleLang} aria-label={L('Switch to German', 'Auf Englisch umschalten')} title={L('Deutsch', 'English')} style={{
             background: 'rgba(255,255,255,0.06)',
             border: '1px solid rgba(255,255,255,0.1)',
             borderRadius: '999px',
@@ -58,11 +59,11 @@ export default function Navbar() {
               cursor: 'pointer',
               fontFamily: 'var(--font)',
             }}>
-              Sign Out
+              {L('Sign Out', 'Abmelden')}
             </button>
           )}
         </div>
-        <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+        <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)} aria-label={L('Toggle menu', 'Menü öffnen')}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <line x1="3" y1="6" x2="21" y2="6" />
             <line x1="3" y1="12" x2="21" y2="12" />

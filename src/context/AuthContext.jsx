@@ -6,10 +6,13 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  // true after opening a password-reset link, so /login shows the "new password" form
+  const [recovery, setRecovery] = useState(false);
 
   useEffect(() => {
     // Listen for auth changes FIRST — catches OAuth redirects (PKCE code exchange)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       setUser(session?.user ?? null);
       setLoading(false);
     });
@@ -48,14 +51,19 @@ export function AuthProvider({ children }) {
   const resetPassword = (email) => supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${window.location.origin}/login?reset=1`,
   });
-  const updatePassword = (newPassword) => supabase.auth.updateUser({ password: newPassword });
+  const updatePassword = async (newPassword) => {
+    const res = await supabase.auth.updateUser({ password: newPassword });
+    if (!res.error) setRecovery(false);
+    return res;
+  };
   const signOut = () => supabase.auth.signOut();
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, signInWithGoogle, resetPassword, updatePassword, signOut }}>
+    <AuthContext.Provider value={{ user, loading, recovery, signIn, signUp, signInWithGoogle, resetPassword, updatePassword, signOut }}>
       {!loading && children}
     </AuthContext.Provider>
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);

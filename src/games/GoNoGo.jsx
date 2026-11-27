@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { GameStats, Feedback, GameEnd, HighScoreBanner } from './GameShell';
 import { R, shuf } from './utils';
+import { L } from '../i18n/lang';
 const GAME_ID = 'gonogo';
 
 // Go/No-Go: tap as fast as you can for "Go", hold back for "No-Go" (impulse control).
@@ -53,8 +54,8 @@ export default function GoNoGo({ onBack, difficulty = 'medium' }) {
       timerRef.current = setTimeout(() => {
         if (!live.current.open) return;
         live.current.open = false;
-        if (kind === 'go') { record('misses'); setFb({ type: 'err', msg: 'Too slow!' }); }
-        else { record('cr'); setFb({ type: 'ok', msg: 'Well held back' }); }
+        if (kind === 'go') { record('misses'); setFb({ type: 'err', msg: L('Too slow!', 'Zu langsam!') }); }
+        else { record('cr'); setFb({ type: 'ok', msg: L('Well held back', 'Gut zurückgehalten') }); }
         runTrial(i + 1);
       }, setup.window);
     }, R(400, 900));
@@ -81,7 +82,7 @@ export default function GoNoGo({ onBack, difficulty = 'medium' }) {
       setFb({ type: 'ok', msg: `${rt} ms` });
     } else {
       record('fa');
-      setFb({ type: 'err', msg: "Don't tap on that one!" });
+      setFb({ type: 'err', msg: L('Don\'t tap on that one!', 'Den nicht antippen!') });
     }
     runTrial(live.current.index + 1);
   };
@@ -105,7 +106,7 @@ export default function GoNoGo({ onBack, difficulty = 'medium' }) {
         score={score}
         correct={hits + cr}
         total={TRIALS}
-        label={`${hits} hits · ${fa} false taps · ${misses} too slow · Ø ${avgRt} ms`}
+        label={L(`${hits} hits · ${fa} false taps · ${misses} too slow · Ø ${avgRt} ms`, `${hits} Treffer · ${fa} Fehlklicks · ${misses} zu langsam · Ø ${avgRt} ms`)}
         onReplay={restart}
         onBack={onBack}
       />
@@ -118,21 +119,21 @@ export default function GoNoGo({ onBack, difficulty = 'medium' }) {
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Trial', value: `${trial}/${TRIALS}`, color: 'var(--orange)' },
-        { label: 'Hits', value: counts.hits, color: 'var(--green)' },
-        { label: 'False taps', value: counts.fa, color: 'var(--red)' },
+        { label: L('Trial', 'Durchgang'), value: `${trial}/${TRIALS}`, color: 'var(--orange)' },
+        { label: L('Hits', 'Treffer'), value: counts.hits, color: 'var(--green)' },
+        { label: L('False taps', 'Fehlklicks'), value: counts.fa, color: 'var(--red)' },
       ]} />
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
-        Tap as fast as you can on
+        {L('Tap as fast as you can on', 'Tipp so schnell du kannst auf')}
         <span style={{ display: 'inline-block', width: 12, height: 12, margin: '0 6px', verticalAlign: 'middle', background: look.go.color, borderRadius: look.go.shape === 'circle' ? '50%' : 2 }} />
-        — but never on
+        {L('— but never on', 'aber nie auf')}
         <span style={{ display: 'inline-block', width: 12, height: 12, margin: '0 6px', verticalAlign: 'middle', background: look.nogo.color, borderRadius: look.nogo.shape === 'circle' ? '50%' : 2 }} />.
-        Space bar works too.
+        {L('Space bar works too.', 'Die Leertaste geht auch.')}
       </p>
       <button
         type="button"
         onPointerDown={(e) => { e.preventDefault(); respond(); }}
-        aria-label="Tap"
+        aria-label={L('Tap', 'Tippen')}
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           width: '100%', maxWidth: 360, aspectRatio: '1', margin: '0 auto',
@@ -149,7 +150,7 @@ export default function GoNoGo({ onBack, difficulty = 'medium' }) {
         {!shown && phase === 'run' && <span style={{ color: 'var(--gray4)', fontSize: 28 }}>+</span>}
       </button>
       {phase === 'ready' && (
-        <button className="btn btn-primary btn-w" style={{ marginTop: 16 }} onClick={start}>Start</button>
+        <button className="btn btn-primary btn-w" style={{ marginTop: 16 }} onClick={start}>{L('Start', 'Start')}</button>
       )}
       {fb && phase === 'run' && <div style={{ marginTop: 12 }}><Feedback type={fb.type} message={fb.msg} /></div>}
     </div>

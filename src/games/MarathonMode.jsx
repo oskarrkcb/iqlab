@@ -17,6 +17,7 @@ import OperatorPuzzle from './OperatorPuzzle';
 import Game24 from './Game24';
 import { recordGame, getHistory } from '../stats';
 import { SessionContext } from './GameShell';
+import { L } from '../i18n/lang';
 
 /**
  * MarathonMode — plays through all 16 training games in sequence.
@@ -41,6 +42,17 @@ const MARATHON_GAMES = [
   { id: 'syllogisms',label: 'Syllogisms',      Component: Syllogisms,     discipline: 'Logic'  },
   { id: 'algo',      label: 'Algo Thinking',   Component: AlgoThinking,   discipline: 'Logic'  },
 ];
+
+// German names, matching the training page
+const LABEL_DE = {
+  sp: 'Speed Math', seq: 'Zahlenreihen', mem: 'Zahlen merken', ooo: 'Odd One Out', mat: 'Matrix-Rätsel',
+  est: 'Schätzfragen', stroop: 'Stroop-Test', op: 'Rechenrätsel', schulte: 'Schulte-Tafeln',
+  ravens: 'Raven-Matrizen', rotation: 'Mentale Rotation', chimp: 'Chimp-Test', 'dual-nback': 'Dual N-Back',
+  g24: '24-Spiel', syllogisms: 'Syllogismen', algo: 'Algorithmisches Denken',
+};
+const DISCIPLINE_DE = { Math: 'Mathe', Logic: 'Logik', Memory: 'Gedächtnis', Focus: 'Fokus', IQ: 'IQ' };
+const gameLabel = (g) => L(g.label, LABEL_DE[g.id] || g.label);
+const disciplineLabel = (d) => L(d, DISCIPLINE_DE[d] || d);
 
 const DISCIPLINE_COLOR = {
   Math:   'var(--accent)',
@@ -96,10 +108,10 @@ export default function MarathonMode({ onBack, difficulty = 'medium', timerMode 
   if (phase === 'intro') {
     return (
       <div className="g-end" style={{ maxWidth: 520, margin: '0 auto' }}>
-        <h3 style={{ margin: '0 0 8px' }}>Marathon Mode</h3>
+        <h3 style={{ margin: '0 0 8px' }}>{L('Marathon Mode', 'Marathon-Modus')}</h3>
         <p style={{ color: 'var(--gray2)', margin: '0 0 24px', lineHeight: 1.6 }}>
-          Six disciplines. One continuous circuit. Complete each game back-to-back
-          and earn a combined score.
+          {L('Six disciplines. One continuous circuit. Complete each game back-to-back and earn a combined score.',
+             'Sechs Disziplinen am Stück. Spiel alle nacheinander durch und sammle eine Gesamtpunktzahl.')}
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 28, width: '100%' }}>
@@ -113,20 +125,20 @@ export default function MarathonMode({ onBack, difficulty = 'medium', timerMode 
                 background: 'var(--bg4)', display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 12, fontWeight: 700, color: 'var(--gray2)', flexShrink: 0,
               }}>{i + 1}</span>
-              <span style={{ flex: 1, color: 'var(--white)', fontWeight: 500, fontSize: 14 }}>{g.label}</span>
+              <span style={{ flex: 1, color: 'var(--white)', fontWeight: 500, fontSize: 14 }}>{gameLabel(g)}</span>
               <span style={{
                 fontSize: 11, fontWeight: 600, color: DISCIPLINE_COLOR[g.discipline] ?? 'var(--accent)',
                 background: 'var(--bg2)', padding: '2px 8px', borderRadius: 999,
-              }}>{g.discipline}</span>
+              }}>{disciplineLabel(g.discipline)}</span>
             </div>
           ))}
         </div>
 
         <div className="g-end-btns">
           <button className="btn btn-primary" onClick={() => setPhase('playing')}>
-            Start Marathon →
+            {L('Start Marathon →', 'Marathon starten →')}
           </button>
-          <button className="btn btn-secondary" onClick={onBack}>Back</button>
+          <button className="btn btn-secondary" onClick={onBack}>{L('Back', 'Zurück')}</button>
         </div>
       </div>
     );
@@ -137,9 +149,9 @@ export default function MarathonMode({ onBack, difficulty = 'medium', timerMode 
     const total = scores.reduce((s, e) => s + e.score, 0);
     return (
       <div className="g-end" style={{ maxWidth: 520, margin: '0 auto' }}>
-        <h3 style={{ margin: '0 0 4px' }}>Marathon Complete!</h3>
+        <h3 style={{ margin: '0 0 4px' }}>{L('Marathon Complete!', 'Marathon geschafft!')}</h3>
         <div className="g-big">{total}</div>
-        <div className="g-det">Total Score</div>
+        <div className="g-det">{L('Total Score', 'Gesamtpunkte')}</div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, margin: '24px 0', width: '100%' }}>
           {scores.map((entry, i) => (
@@ -152,7 +164,7 @@ export default function MarathonMode({ onBack, difficulty = 'medium', timerMode 
                 background: 'var(--bg4)', display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 12, fontWeight: 700, color: 'var(--gray2)', flexShrink: 0,
               }}>{i + 1}</span>
-              <span style={{ flex: 1, color: 'var(--white)', fontSize: 14 }}>{entry.label}</span>
+              <span style={{ flex: 1, color: 'var(--white)', fontSize: 14 }}>{gameLabel(entry)}</span>
               <span style={{
                 fontWeight: 700, fontSize: 15,
                 color: DISCIPLINE_COLOR[entry.discipline] ?? 'var(--accent)',
@@ -162,8 +174,8 @@ export default function MarathonMode({ onBack, difficulty = 'medium', timerMode 
         </div>
 
         <div className="g-end-btns">
-          <button className="btn btn-primary" onClick={restart}>Run Again</button>
-          <button className="btn btn-secondary" onClick={onBack}>Back to Training</button>
+          <button className="btn btn-primary" onClick={restart}>{L('Run Again', 'Nochmal laufen')}</button>
+          <button className="btn btn-secondary" onClick={onBack}>{L('Back to Training', 'Zurück zum Training')}</button>
         </div>
       </div>
     );
@@ -201,7 +213,7 @@ export default function MarathonMode({ onBack, difficulty = 'medium', timerMode 
           fontSize: 12, fontWeight: 600,
           color: DISCIPLINE_COLOR[currentGame.discipline] ?? 'var(--accent)',
           background: 'var(--bg4)', padding: '2px 10px', borderRadius: 999,
-        }}>{currentGame.label}</span>
+        }}>{gameLabel(currentGame)}</span>
       </div>
 
       <SessionContext.Provider value={sessionCtx}>

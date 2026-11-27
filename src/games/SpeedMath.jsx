@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameStats, GameTimer, Feedback, GameEnd, HighScoreBanner, NumPad, applyNumKey } from './GameShell';
 import { R, pick } from './utils';
+import { L } from '../i18n/lang';
 
 const GAME_ID = 'sp';
 const ZEN_QUESTIONS = 30; // Zen: a fixed set of problems at your own pace, no clock
@@ -117,7 +118,9 @@ export default function SpeedMath({ onBack, timeLimit = 60, difficulty = 'medium
   };
 
   if (ended) {
-    const label = zen ? `${scRef.current} pts · ${ZEN_QUESTIONS} problems (Zen)` : `${scRef.current} pts · ${sessionDuration}s session`;
+    const label = zen
+      ? L(`${scRef.current} pts · ${ZEN_QUESTIONS} problems (Zen)`, `${scRef.current} Pkt. · ${ZEN_QUESTIONS} Aufgaben (Zen)`)
+      : L(`${scRef.current} pts · ${sessionDuration}s session`, `${scRef.current} Pkt. · ${sessionDuration}s`);
     return <GameEnd gameId={GAME_ID} score={scRef.current} correct={okRef.current} total={answeredRef.current} label={label} onReplay={startGame} onBack={onBack} />;
   }
 
@@ -125,15 +128,15 @@ export default function SpeedMath({ onBack, timeLimit = 60, difficulty = 'medium
     <div className="game-frame">
       <HighScoreBanner gameId={GAME_ID} />
       <GameStats stats={[
-        { label: 'Points', value: sc, color: 'var(--accent)' },
+        { label: L('Points', 'Punkte'), value: sc, color: 'var(--accent)' },
         zen
-          ? { label: 'Problem', value: `${Math.min(answeredRef.current + 1, ZEN_QUESTIONS)}/${ZEN_QUESTIONS}`, color: 'var(--orange)' }
-          : { label: 'Time', value: Math.ceil(Math.max(0, timeLeft)), color: 'var(--red)' },
-        { label: 'Streak', value: sr, color: 'var(--green)' },
+          ? { label: L('Problem', 'Aufgabe'), value: `${Math.min(answeredRef.current + 1, ZEN_QUESTIONS)}/${ZEN_QUESTIONS}`, color: 'var(--orange)' }
+          : { label: L('Time', 'Zeit'), value: Math.ceil(Math.max(0, timeLeft)), color: 'var(--red)' },
+        { label: L('Streak', 'Serie'), value: sr, color: 'var(--green)' },
       ]} />
       {!zen && <GameTimer timeLeft={timeLeft} maxTime={sessionDuration} />}
       <p style={{ textAlign: 'center', color: 'var(--gray3)', fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
-        Solve the math problem as fast as you can. Enter your answer and press OK.
+        {L('Solve the math problem as fast as you can. Enter your answer and press OK.', 'Löse die Aufgabe so schnell du kannst. Gib die Antwort ein und drück OK.')}
       </p>
       <div className="g-spq" dangerouslySetInnerHTML={{ __html: question }} />
       <div style={{ display: 'flex', gap: 8 }}>
